@@ -1,0 +1,20 @@
+{
+  "title": "ECMWF Integrated Forecasting System (IFS) — 10 metre wind",
+  "credit": "Contains modified ECMWF open data (2026), licensed under CC BY 4.0. ECMWF does not endorse this product.",
+  "source": "https://www.ecmwf.int/en/forecasts/datasets/open-data",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "fields": ["10u: eastward m/s", "10v: northward m/s"],
+  "kind": "Model forecast, not station observations or measured cloud motion",
+  "sample": {
+    "runUTC": "2026-12-17T00:00:00Z",
+    "validUTC": "2026-12-17T09:00:00Z",
+    "index": "https://data.ecmwf.int/forecasts/20261217/00z/ifs/0p25/oper/20261217000000-9h-oper-fc.index",
+    "indexSHA256": "6d74bd6c1e1e397e7d65036e5e07ee03cfce0224c3fd36b47e9ba4af096ec539",
+    "grib": "https://data.ecmwf.int/forecasts/20261217/00z/ifs/0p25/oper/20261217000000-9h-oper-fc.grib2",
+    "byteRangeInclusive": [21392015, 22854373],
+    "gribRangeSHA256": "a18e2d6ff6742f88ed9a3f26288637f811aac5193a63a3d3205144fe1c2fa93a",
+    "file": "wind-data.js",
+    "fileSHA256": "b492c23bf3694a3f7fb31ed54e894556cf0e90a8da5adfcba45fcb1f03419623"
+  },
+  "changes": "0.25 degree regular grid averaged in 1 degree cells (trapezoidal quadrature in lon/lat, not area weighted), north to south and west to east, first centre -179.5, 89.5. Local sample rounded to 0.01 m/s, interleaved signed 16-bit little endian; live data Float32. Particle displacement is accelerated; using surface wind for cloud animation is illustrative only."
+}

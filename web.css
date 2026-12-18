@@ -1,0 +1,50 @@
+/* The scene behind the panel stays at normal brightness for lighting adjustments. */
+#webSettings{position:fixed;inset:16px 16px 16px auto;width:min(410px,calc(100vw - 32px));height:calc(100dvh - 32px);max-height:none;max-width:none;box-sizing:border-box;margin:0;padding:0;color:#e8eef5;background:#0a0e14f7;border:1px solid #ffffff36;box-shadow:0 18px 70px #0008;overflow:hidden;font:14px/1.45 system-ui,sans-serif;pointer-events:auto;user-select:text}
+#webSettings[open]{display:flex;flex-direction:column}#webSettings::backdrop{background:transparent}
+#webSettings [hidden]{display:none!important}#webSettings *{box-sizing:border-box;pointer-events:auto}
+.webHead,.webFoot,.webTools,#webShortcuts{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 18px;flex-shrink:0}
+.webHead div{margin-right:auto}.webHead small{color:var(--accent);font:10px var(--mono);letter-spacing:1.75px}.webHead h2{margin:4px 0 0;padding:0;border:0;text-transform:none;letter-spacing:0;font:600 19px/1.2 system-ui}
+#webSettings button,#webSettings select,#webSettings input{font:inherit;text-transform:none;letter-spacing:normal;color:inherit;accent-color:var(--accent);background:#121c26;border:1px solid #ffffff35;border-radius:4px;min-height:32px;max-width:100%;padding:5px 8px;min-width:0}
+#webSettings button{font-size:12px;white-space:nowrap}#webSettings select{width:100%;text-overflow:ellipsis}#webSettings option{color:#eef4ff;background:#101820}
+#webSettings button:not(:disabled):hover,#webSettings button[aria-pressed=true],#webSettings summary:hover{color:var(--accent);border-color:var(--accent)}
+#webSettings :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#webSettings input[type=checkbox]{width:19px;height:19px;min-height:0;margin:0;justify-self:end;cursor:pointer}
+#webSettings input[type=range]{grid-column:1/-1;width:100%;min-height:18px;margin:0;padding:0;border:0;background:linear-gradient(to right,var(--accent) var(--pct),#35404e var(--pct)) center/100% 3px no-repeat}
+#webSettings input[type=range]::-webkit-slider-thumb{height:13px;width:13px;border-radius:50%;background:#eef4fa}
+#webSettings input[type=range]::-moz-range-thumb{height:13px;width:13px;border-radius:50%;background:#eef4fa}
+#webSettings input[type=color]{justify-self:end;width:48px;cursor:pointer}
+#webSettings .webNumber{justify-self:end;width:102px;text-align:right;font:13px var(--mono);color:var(--accent);font-variant-numeric:tabular-nums;appearance:textfield}
+#webSettings .webNumber::-webkit-inner-spin-button{appearance:none}
+#webSettings input[type=search]{flex:1;font-size:13px}#webSettings #webClose{font-size:22px;line-height:1;width:34px}
+.webTools{padding-block:0}#webShortcuts{gap:4px;padding-block:10px 12px;border-bottom:1px solid #ffffff23}
+#webShortcuts button{flex:1;min-height:28px;padding:3px 4px;color:#c1cedb;border:1px solid #9bbcd02e;background:transparent}
+.webFoot{border-top:1px solid #ffffff26}#webSave{font:11px var(--mono);color:#aac0d1}
+#webGroups{padding:0 18px;min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#4d5863 transparent}
+#webGroups details{border-bottom:1px solid #ffffff26}#webGroups summary{position:sticky;top:0;z-index:2;background:#0b1017;padding:13px 0;cursor:pointer;letter-spacing:.03em;font-weight:600}#webGroups details[open]>summary{color:var(--accent)}.groupCount{float:right;color:#9daeba;font:12px/20px var(--mono)}
+#webGroups .webRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,44%) 26px;align-items:center;gap:4px 8px;padding:9px 0;color:#d0dae5;font-size:13px}
+#webGroups .webRow:has(input[type=checkbox]),#webGroups .webRow:has(input[type=color]),#webGroups .webRow:has(.webRange){grid-template-columns:1fr auto 26px}
+#webGroups .webRow label{margin:0;overflow-wrap:anywhere;cursor:pointer;line-height:1.45}
+#webGroups .webRow :is(input:not(.webRange),select){grid-column:2;grid-row:1}
+#webGroups .webRow:has(input[type=datetime-local]) input{grid-column:1/3;grid-row:2;width:100%}
+#webGroups .webRow:has(input[type=datetime-local]) label{grid-column:1/3}
+#webGroups .webRow small{grid-column:1/-1;font:11px/1.55 system-ui;color:#98acbe;overflow-wrap:anywhere}
+#webGroups .webRow .webNeeds{color:#edc886}#webGroups .webRow.prerequisite label{color:var(--accent)}
+#webGroups button.webUndo{grid-column:3;grid-row:1;min-height:28px;padding:0;font:18px/1 system-ui;color:var(--accent);background:none;border-color:transparent}
+#webGroups button.webUndo:disabled{visibility:hidden}#webEmpty{text-align:center;margin:32px 0;color:#bacbdb;font-size:14px}
+#openSettings{min-width:56px;white-space:nowrap}#webGroups .webRow:has(select){grid-template-columns:minmax(0,1fr) minmax(0,50%) 26px}
+@media(max-width:700px){body header{left:10px;right:10px;top:auto;bottom:42px;align-items:flex-end;z-index:5}body #status,body footer .hints,body #poiList,body #eventFeed{display:none!important}body .top-right{display:flex;max-width:100%;gap:5px}body #hudBottomLeft{bottom:95px}body #webSettings{inset:auto 0 0;width:100%;height:min(68dvh,670px)}.webFoot{padding-bottom:max(12px,env(safe-area-inset-bottom))}body #space{touch-action:none}#webSettings :is(.webFoot,.webHead,.webTools,#webGroups,#webShortcuts){padding-inline:12px}#webSettings input[type=search],#webSettings input[type=number],#webSettings input[type=text]{font-size:16px}#webSettings button{min-height:34px}#webShortcuts button{font-size:11px;padding-inline:1px}}
+@media(max-width:700px){
+ #webGroups .webRow:has(select) label,#webGroups .webRow:has(input[type=text]) label{grid-column:1/3}
+ #webSettings #webGroups .webRow select,#webSettings #webGroups .webRow input[type=text]{grid-column:1/-1;grid-row:2;width:100%;font-size:14px}
+}
+footer a.version{text-decoration:none;text-transform:none;font:600 12px var(--mono);padding:4px 8px;pointer-events:auto}
+footer a.version:hover,footer a.version:focus-visible{background:var(--accent);color:#061118}
+#locateMe{padding:0 8px;display:grid;place-items:center;min-height:28px}#locationStatus{background:#080e16ea;color:#f2f6fa;font:12px/1.5 system-ui;border-left:2px solid var(--accent);padding:7px 10px;max-width:min(360px,90vw);text-align:left}
+#webGroups .webCities .cityNames,#webGroups .webCities .cityAdd,#webGroups .locateInSettings{grid-column:1/-1}
+#webGroups .webCities label{grid-column:1/3}
+#webGroups .cityEntry,#webGroups .cityAdd{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:4px 0}
+#webGroups .cityEntry{border-bottom:1px solid #ffffff1b}#webGroups .cityEntry span{overflow-wrap:anywhere;min-width:0}
+#webGroups .cityEntry button,#webGroups .cityAdd button{font:20px/1 var(--mono);width:36px;flex-shrink:0;color:var(--accent)}
+#webGroups .cityAdd input{width:100%;flex:1}
+@media(max-width:700px){body #locationStatus{position:absolute;bottom:40px;right:0}body .top-right{gap:4px}body #locateMe{padding-inline:6px}}
+@media(max-height:550px){#webSettings{inset:0 0 0 auto;height:100dvh}.webHead small,#webShortcuts{display:none}.webFoot,.webHead{padding-block:6px}.webTools{padding-bottom:6px}}

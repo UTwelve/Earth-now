@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#05080e"><meta name="description" content="Explore a rotating 3D Earth with IFS forecast clouds, wind and orbital layers. WebGL 2 · UTwelve"><link rel="icon" href="earth.svg"><title data-en="Earth Now · Web">地球遥测 · Web</title>
+<link rel="stylesheet" href="cloud-inspector.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="poi.css">
+<link rel="stylesheet" href="camera-controls.css">
+<style>#physicalModeNotice{position:fixed;top:62px;right:24px;max-width:min(460px,calc(100vw - 48px));font:10px/1.6 var(--mono);color:var(--accent);text-align:right;pointer-events:none}#physicalModeNotice[hidden]{display:none}</style>
+<script src="i18n.js"></script>
+<link rel="stylesheet" href="web.css"></head>
+<body class="host-settings">
+<script>
+// v0.1.7：设置键兼容映射（新键 -> 内部键）。
+(function(){
+  const ALIAS = {"cleanMode": "clean", "renderQuality": "quality", "cameraFov": "cameraFovDeg", "cameraAltitude": "cameraAltitudeKm", "earthRotate": "rotate", "realScale": "artisticVisuals", "cloudBase": "cloudBaseKm", "cloudThickness": "cloudHeight", "atmosThickness": "atmosphereThickness", "cloudLayer": "forecastLayer", "cloudDensity": "density", "cloudDensityLiquid": "densityLiquid", "cloudDensityIce": "densityIce", "cloudLowMin": "lowCloudFloor", "cloudLowMax": "lowCloudDensity", "cloudMidMin": "midCloudFloor", "cloudMidMax": "midCloudDensity", "cloudHighMin": "highCloudFloor", "cloudHighMax": "highCloudDensity", "cloudShadowAtmos": "cloudAtmosShadow", "cityLights": "city", "cloudUnderlight": "uplight", "nightScatter": "scatter", "lensFlare": "sunLens", "hdrOutput": "hdr", "realSunMoon": "realSun", "sunAzimuth": "sun", "fixedUtc": "fixedTime", "surfaceSeason": "season", "textureParallax": "parallax", "hudPosition": "tourHudPosition", "hudStyle": "tourHudStyle", "hudScale": "tourHudScale", "hudTimeZone": "tourHudTimeZone", "hudZoneName": "tourHudZoneName", "hudIdleTitle": "tourHudIdleTitle", "poiAutoTour": "poiTour", "cityShow": "poiClocks", "cityLabels": "poiLabels", "cityLabelSize": "poiLabelScale", "cityEdit": "poiCityGroup", "city1": "poiCity1", "city2": "poiCity2", "city3": "poiCity3", "city4": "poiCity4", "city5": "poiCity5", "city6": "poiCity6", "city7": "poiCity7", "city8": "poiCity8", "city9": "poiCity9", "city10": "poiCity10", "citySize": "poiClocksScale", "cityColor": "poiClocksColor", "quakeShow": "poiQuakes", "quakeSize": "poiQuakesScale", "quakeColor": "poiQuakesColor", "volcanoShow": "poiVolcanoes", "volcanoSize": "poiVolcanoesScale", "volcanoColor": "poiVolcanoesColor", "aircraftShow": "poiAircraft", "aircraftSize": "poiAircraftScale", "aircraftColor": "poiAircraftColor", "airportShow": "poiAirports", "airportSize": "poiAirportsScale", "airportColor": "poiAirportsColor", "stormShow": "poiStorms", "stormSize": "poiStormsScale", "stormColor": "poiStormsColor", "fireShow": "poiFires", "fireSize": "poiFiresScale", "fireColor": "poiFiresColor", "stationShow": "poiStations", "stationAltitude": "poiStationAltitudeScale", "stationSize": "poiStationsScale", "stationColor": "poiStationsColor", "refreshClouds": "ifsUpdateInterval", "refreshWeather": "poiClocksInterval", "refreshQuakes": "poiQuakesInterval", "refreshVolcanoes": "poiVolcanoesInterval", "refreshAircraft": "poiAircraftInterval", "refreshStorms": "poiStormsInterval", "refreshFires": "poiFiresInterval", "refreshStations": "poiStationsInterval", "atmosSteps": "atmosphereSteps", "cloudRefine": "cloudRefinement"};
+  window.earthAliasProps = function(props){
+    if (!props || props.__aliased) return props;
+    const out = {...props};
+    for (const k in ALIAS) if (k in props) out[ALIAS[k]] = props[k];
+    Object.defineProperty(out, '__aliased', {value: true});
+    return out;
+  };
+})();
+</script>
+<div id="loading">
+  <canvas id="startupGlobe" class="startup-earth" aria-hidden="true"></canvas>
+  <div class="startup-label" role="status">
+    <h2 data-en="Locating Earth">正在定位地球</h2><p id="loadText"></p>
+  </div>
+</div>
+<script>
+// Wallpaper Engine owns the preferences for this edition.
+window.earthPreferenceStorage = () => null;
+</script>
+<canvas id="space" aria-label="可旋转的三维地球与预报云层" data-en-aria-label="Rotatable 3D Earth with IFS forecast clouds"></canvas>
+<canvas id="poiCanvas" aria-hidden="true" hidden></canvas>
+<section id="tourHud" aria-label="巡航遥测" data-en-aria-label="Tour telemetry" aria-live="off" hidden></section>
+<div id="hudBottomLeft">
+  <div id="poiLegend" role="group" aria-label="兴趣点图例" data-en-aria-label="Points of interest legend" hidden></div>
+  <output id="poiStatus" hidden></output>
+  <output id="pipelineState" role="status" aria-live="polite" data-en="Preparing the first Earth frame">准备地球首帧</output>
+</div>
+<figure id="webcamCard" hidden><figcaption id="webcamCaption"><b>@SkylineWebcams</b><span></span></figcaption></figure>
+<details id="poiList" hidden><summary data-en="Points of interest in view">视野内兴趣点</summary><div id="poiEntries"></div></details>
+<script defer src="event-feed.js"></script><script defer src="startup-globe.js"></script><script defer src="poi-places.js"></script><script defer src="poi-events.js"></script><script defer src="poi-moving.js"></script><script defer src="webcams.js"></script><script defer src="swpc-sample.js"></script><script defer src="swpc.js"></script><script defer src="ifs-decode.js"></script><script defer src="wind-data.js"></script><script defer src="wind-field.js"></script><script defer src="aerosol-data.js"></script><script defer src="aerosol-field.js"></script><script defer src="space-satellite.min.js"></script><script defer src="space-sample.js"></script><script defer src="space-orbits.js"></script><script defer src="observations-data.js"></script><script defer src="observations.js"></script><script defer src="infra-data.js"></script><script defer src="infra-layers.js"></script><script defer src="env-grid.js"></script><script defer src="poi.js"></script><script defer src="station-camera.js"></script><script defer src="poi-tour.js"></script>
+<header>
+  <div class="top-right"><span id="status" role="status" aria-live="polite" data-en="Initializing renderer">初始化渲染器</span><div class="refresh-anchor"><button id="refreshClouds" type="button" title="更新已启用的数据源" data-en-title="Refresh enabled data sources" aria-label="更新已启用的数据源" data-en-aria-label="Refresh enabled data sources"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 3v6h-6M3 21v-6h6M4.6 9a8 8 0 0 1 13.2-3L21 9M3 15l3.2 3a8 8 0 0 0 13.2-3"/></svg></button></div><button id="inspectClouds" type="button" aria-haspopup="dialog" aria-controls="forecastInspector" title="查看原始云图" data-en-title="View raw cloud maps" aria-label="查看原始云图" data-en-aria-label="View raw cloud maps"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 18h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.4 9.6 4.2 4.2 0 0 0 7 18z"/><path d="M3 21l4-4"/></svg></button><button id="poiTourToggle" type="button" hidden data-en="Start tour">开始巡航</button><button type="button" id="locateMe" title="定位到我所在的位置" data-en-title="Center on my location" aria-label="定位到我所在的位置" data-en-aria-label="Center on my location"><svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg></button><button id="openSettings" type="button" aria-haspopup="dialog" data-en="Settings">设置</button><button id="sources" hidden aria-haspopup="dialog" aria-controls="sourceDialog" data-en="Sources and licences">来源与许可</button></div>
+  <output id="locationStatus" role="status" hidden></output>
+  <output id="physicalModeNotice" role="status" aria-live="polite" hidden></output>
+  <output id="perfDisplay" aria-label="渲染性能" data-en-aria-label="Render performance" aria-live="off" hidden></output>
+  <output id="mediaStatus" aria-label="媒体状态" data-en-aria-label="Media status" aria-live="off" hidden></output>
+  <ol id="eventFeed" role="log" aria-live="polite" aria-relevant="additions" aria-label="事件提示" data-en-aria-label="Event feed"></ol>
+</header>
+<aside id="panel" hidden inert>
+  <div class="panel-heading"><h1 data-en="Cloud settings">云层设置</h1><button id="collapse" title="收起面板" data-en-title="Collapse panel" aria-label="收起面板" data-en-aria-label="Collapse panel" aria-controls="panelContent" aria-expanded="true">−</button></div>
+  <div class="panel-content" id="panelContent">
+    <section class="user-controls" aria-label="常用设置" data-en-aria-label="Common settings">
+      <div id="forecastControls"><div class="quality source-choice" hidden><label for="cloudMode" data-en="Cloud input">云层输入</label><select id="cloudMode"><option value="ifs" selected data-en="ECMWF IFS forecast">ECMWF IFS 预报</option><option value="satellite" data-en="Satellite cloud maps · Online comparison">卫星云图 · 在线对照</option></select></div>
+      
+        <div class="quality"><label for="forecastSource" data-en="ECMWF cloud source">ECMWF 云源</label><select id="forecastSource"><option value="layers" data-en="Three-layer cloud cover (low / middle / high)">三层云量（低／中／高）</option><option value="tclw" data-en="Column cloud liquid water · TCLW">整层云液态水 · TCLW</option><option value="tciw" data-en="Column cloud ice · TCIW">整层云冰 · TCIW</option></select></div>
+        <p id="cloudPhaseNote" class="astronomy-note" hidden data-en="Column mass in kg/m², not an opacity image. Assumed effective radii: liquid 10 µm / spherical-equivalent ice 30 µm. A normalized single height profile is used; no retrieved vertical structure. Overall density and global bounds still apply.">整层质量含量 kg/m²，不是透明度图。假设有效粒径：液态水10 µm／等效球形云冰30 µm；采用归一单层高度剖面，并非实测垂直结构。总倍率和总上下限仍生效。</p>
+        <div class="quality"><label for="forecastLayer" data-en="Visible layers">显示层</label><select id="forecastLayer"><option value="all" data-en="Low / middle / high">低 / 中 / 高三层</option><option value="low" data-en="Low clouds only">仅低云</option><option value="mid" data-en="Middle clouds only">仅中云</option><option value="high" data-en="High clouds only">仅高云</option></select></div>
+        <div id="cloudLayerRemapHeading" class="control-label" data-en="Cloud cover remapping">云量重映射<span data-en="c′ = (c − floor)/(1 − floor) × ceiling">c′ = (c − 下限)/(1 − 下限) × 上限</span></div>
+        <label class="range-row"><span data-en="Low cloud floor">低云下限<output id="lowCloudFloorOut" for="lowCloudFloor">0.000 → 0</output></span><input id="lowCloudFloor" type="range" min="0" max="1" step="0.005" value="0"></label>
+        <label class="range-row"><span data-en="Low cloud ceiling">低云上限<output id="lowCloudDensityOut" for="lowCloudDensity">1 → 1.000</output></span><input id="lowCloudDensity" type="range" min="0" max="1" step="0.005" value="1"></label>
+        <label class="range-row"><span data-en="Middle cloud floor">中云下限<output id="midCloudFloorOut" for="midCloudFloor">0.000 → 0</output></span><input id="midCloudFloor" type="range" min="0" max="1" step="0.005" value="0"></label>
+        <label class="range-row"><span data-en="Middle cloud ceiling">中云上限<output id="midCloudDensityOut" for="midCloudDensity">1 → 1.000</output></span><input id="midCloudDensity" type="range" min="0" max="1" step="0.005" value="1"></label>
+        <label class="range-row"><span data-en="High cloud floor">高云下限<output id="highCloudFloorOut" for="highCloudFloor">0.000 → 0</output></span><input id="highCloudFloor" type="range" min="0" max="1" step="0.005" value="0"></label>
+        <label class="range-row"><span data-en="High cloud ceiling">高云上限<output id="highCloudDensityOut" for="highCloudDensity">1 → 1.000</output></span><input id="highCloudDensity" type="range" min="0" max="1" step="0.005" value="1"></label>
+        <p id="cloudLayerRemapNote" class="astronomy-note" data-en="Cloud cover below the floor becomes zero. The ceiling remaps full coverage to that value. Set the ceiling to 0 to hide the layer. Settings save automatically.">下限以下的杂云归零；上限把原图的 1 压到该值，0 不变。上限 0 隐藏该层，设置自动保存。</p>
+        <p class="astronomy-note" data-en="See the raw cloud maps for validity times and update status.">有效时间和更新状态见原始云图。</p>
+        <button id="forecastFocus" type="button" data-en="View plateau clouds · Artificial daylight">查看高原云层 · 人工日光</button>
+      </div>
+      <label class="range-row" title="各云源分别保存无量纲光学厚度倍率；不是实测密度" data-en-title="A separate dimensionless optical-depth multiplier is stored for each cloud source; not measured density"><span><span id="densityLabel" data-en="Three-layer cover · Optical-depth multiplier">三层云量 · 光学厚度倍率</span><output id="densityOut" for="density">0.080×</output></span><input id="density" type="range" min="0" max="4" step="0.001" value="0.08"><small data-en="Stored separately for the selected cloud source. Scale extinction after data conversion and bounds mapping; 0 hides that source.">当前云源单独保存；在数据转换与上下限映射后缩放消光。0 隐藏当前云源。</small></label>
+      <label class="range-row"><span data-en="Total cloud floor">总下限<output id="cloudTotalMinOut" for="cloudTotalMin">0.000 → 0</output></span><input id="cloudTotalMin" type="range" min="0" max="1" step="0.005" value="0"></label>
+      <label class="range-row"><span data-en="Total cloud ceiling">总上限<output id="cloudTotalMaxOut" for="cloudTotalMax">1 → 1.000</output></span><input id="cloudTotalMax" type="range" min="0" max="1" step="0.005" value="1"><small data-en="Applied after layer remapping and before optical-depth scaling. A floor of 1 removes all clouds.">在各层映射之后、总光学厚度倍率之前应用。总下限为 1 时移除全部云层。</small></label>
+      <div class="control-label" data-en="Cloud geometry">云层几何<span data-en="Artistic heights">艺术高度，非实测</span></div>
+      <label class="range-row" title="独立移动所有云壳层，非实测云底" data-en-title="Move all cloud shells together using an artistic base height"><span data-en="Cloud base altitude">云底离地高度<output id="cloudBaseKmOut" for="cloudBaseKm">1.20 km</output></span><input id="cloudBaseKm" type="range" min="0.05" max="480" step="0.05" value="1.2"></label>
+      <label class="range-row" title="厚度为 11.8 km 乘倍数；密度反比补偿，近似保持柱光学厚度" data-en-title="Thickness is 11.8 km times the multiplier. Inverse density scaling approximately preserves column optical depth."><span data-en="Cloud thickness">云层几何厚度<output id="cloudHeightOut" for="cloudHeight" data-en="1.00× · 11.80 km thick · Top 13.00 km">1.00× · 厚11.80 km · 顶13.00 km</output></span><input id="cloudHeight" type="range" min="0.25" max="40" step="0.05" value="1"><small data-en="Cloud top = cloud base + thickness. Adjusting thickness approximately preserves column optical depth.">云顶 = 云底 + 厚度；厚度变化近似保持柱光学厚度。</small></label>
+    </section>
+    <div class="control-sections" id="debugControls">
+      <details class="debug-category" id="debugLighting"><summary data-en="Lighting and display">光照与显示</summary>
+        <div class="segmented" id="presets"><button data-preset="blue" class="active" data-en="Blue hour">蓝色时刻</button><button data-preset="day" data-en="Daylight">白昼</button><button data-preset="night" data-en="Night flight">夜航</button></div>
+        <label class="range-row" title="关闭天文模式后启用，仅用于艺术灯光" data-en-title="Available when astronomy mode is off, for artistic lighting"><span data-en="Artificial Sun azimuth">人工太阳方位<output id="sunOut" for="sun"></output></span><input id="sun" type="range" min="-180" max="180" step="1" value="-55"></label>
+        <label class="range-row"><span data-en="City glow">城市辉光<output id="cityOut" for="city"></output></span><input id="city" type="range" min="0" max="100" step="0.05" value="1.6"></label>
+        <label class="range-row"><span data-en="Cloud uplighting">云底受光<output id="uplightOut" for="uplight"></output></span><input id="uplight" type="range" min="0" max="10" step="0.05" value="2.6"></label>
+        <label class="range-row"><span data-en="Night light scattering radius">夜光散射半径<output id="scatterOut" for="scatter"></output></span><input id="scatter" type="range" min="0.25" max="2.5" step="0.05" value="1"></label>
+        <label class="range-row"><span data-en="Exposure">曝光<output id="exposureOut" for="exposure"></output></span><input id="exposure" type="range" min="0.4" max="2.5" step="0.01" value="1.22"></label>
+        <div class="quality"><label for="quality" data-en="Render quality">渲染质量</label><select id="quality"><option value="low" selected data-en="Fast · Cloud 16 / Atmosphere 20">流畅 · 云16 / 气20</option><option value="medium" data-en="Balanced · Cloud 28 / Atmosphere 32">均衡 · 云28 / 气32</option><option value="high" data-en="Detailed · Cloud 44 / Atmosphere 48">精细 · 云44 / 气48</option></select></div>
+        <div class="quality">
+          <label for="volumeResolution" data-en="Volumetric effects resolution">体积效果分辨率</label>
+          <select id="volumeResolution" title="仅调整云、大气和气辉体积积分的分辨率。地表与夜光纹理保持原有分辨率。" data-en-title="Changes only the integration resolution of clouds, atmosphere and airglow. Surface and night-light textures keep their resolution.">
+            <option value="1" selected data-en="Full resolution">全分辨率</option>
+            <option value="0.5" data-en="Half per axis (1/4 of pixels)">每边 1/2（像素数为 1/4）</option>
+            <option value="0.25" data-en="Quarter per axis (1/16 of pixels)">每边 1/4（像素数为 1/16）</option>
+          </select>
+        </div>
+        <div class="switch-row"><span data-en="Earth rotation">地球自转</span><button id="rotate" class="switch" role="switch" aria-checked="false" aria-label="地球自转" data-en-aria-label="Earth rotation"></button></div>
+      </details>
+      <details class="debug-category" id="debugAstronomy"><summary data-en="Astronomy and time">天文与时间</summary>
+        <section class="astronomy-card" aria-labelledby="astroTitle">
+          <div class="astronomy-heading"><h2 id="astroTitle" data-en="Earth · Sun · Moon">地 · 日 · 月</h2><span data-en="Real scale / UTC">真实尺度 / UTC</span></div>
+          <output id="astroUTC" class="astronomy-clock" aria-label="模拟时间 UTC" data-en-aria-label="Simulation time in UTC">— UTC</output>
+          <div class="quality"><label for="astroMode" data-en="Time mode">时间模式</label><select id="astroMode"><option value="live" data-en="Live · Current UTC">实时 · 当前 UTC</option><option value="manual" data-en="Manual / Playback">手动 / 时间播放</option></select></div>
+          <label class="astronomy-date" for="astroTime" data-en="Date and time · UTC">日期时间 · UTC<input id="astroTime" type="datetime-local" step="1" min="1900-01-01T00:00:00" max="2100-12-31T23:59:59"></label>
+          <div class="astronomy-actions"><button id="astroApply" data-en="Apply and pause">应用并暂停</button><button id="astroNow" data-en="Reset to now">复位到现在</button></div>
+          <div class="quality"><label for="astroRate" data-en="Playback speed">播放倍率</label><select id="astroRate"><option value="-3600" data-en="−3600× · Reverse">−3600× · 反向</option><option value="-60" data-en="−60× · Reverse">−60× · 反向</option><option value="-1" data-en="−1× · Reverse">−1× · 反向</option><option value="0" data-en="0× · Paused">0× · 暂停</option><option value="1">1×</option><option value="60">60×</option><option value="3600">3600×</option></select></div>
+          <p id="astroStatus" class="astronomy-note" data-en="Time simulation does not replay weather. See data details for cloud map validity.">时间模拟不回放天气，云图时效以数据详情为准。</p><p id="astroError" class="astronomy-error" role="status" aria-live="polite"></p>
+          <div class="astronomy-actions eclipse-examples"><button id="astroEclipse2024" title="2024-04-08 18:17:18 UTC，全球日食峰值附近" data-en-title="2024-04-08 18:17:18 UTC, near greatest eclipse" data-en="Solar eclipse · 2024-04-08">日食 · 2024-04-08</button><button id="astroEclipse2026" title="2026-08-12 17:45:47 UTC，全球日食峰值附近" data-en-title="2026-08-12 17:45:47 UTC, near greatest eclipse" data-en="Solar eclipse · 2026-08-12">日食 · 2026-08-12</button></div>
+          <div class="astronomy-actions view-actions" aria-label="天体视角" data-en-aria-label="Celestial views"><button id="viewEarth" data-en="Earth close-up">地球近景</button><button id="viewMoon" data-en="View the Moon">望向月球</button><button id="viewSystem" data-en="Earth–Moon system">地月系统</button></div>
+          <p class="astronomy-note" data-en="The Sun and Moon use the same UTC ephemeris and real scale. The Moon usually lies outside the Earth close-up.">日月使用同一 UTC 星历与真实比例；月球多数时间位于地球近景之外。</p>
+        </section>
+        <div class="switch-row"><span data-en="Astronomy mode">天文模式<small data-en="Real Sun and Moon / UTC">真实日月 / UTC</small></span><button id="realSun" class="switch on" role="switch" aria-checked="true" aria-label="真实日月天文模式" data-en-aria-label="Real Sun and Moon astronomy mode"></button></div>
+        <div class="switch-row"><span data-en="Show Moon">显示月球</span><button id="moonVisible" class="switch on" role="switch" aria-checked="true" aria-label="显示月球" data-en-aria-label="Show Moon"></button></div>
+        <div class="switch-row"><span data-en="Eclipse shadows">日月食阴影<small data-en="Spherical approximation">球体几何近似</small></span><button id="eclipseShadow" class="switch on" role="switch" aria-checked="true" aria-label="日月食阴影" data-en-aria-label="Eclipse shadows"></button></div>
+      </details>
+      <details class="debug-category" id="satelliteControls" hidden><summary data-en="Satellite comparison">卫星对照</summary>
+        <div class="switch-row"><span data-en="Online satellite clouds">在线卫星云</span><button id="liveCloud" class="switch on" role="switch" aria-checked="true" aria-label="卫星云自动更新" data-en-aria-label="Automatically update satellite clouds"></button></div>
+        <div class="switch-row"><span data-en="High-resolution overlay">高清叠加<small data-en="Off by default">默认关闭</small></span><button id="himawariOverlay" class="switch" role="switch" aria-checked="false" aria-label="Himawari高清叠加" data-en-aria-label="Himawari high-resolution overlay"></button></div>
+        <div class="quality source-choice"><label for="himawariChannel" data-en="High-resolution channel">高清通道</label><select id="himawariChannel"><option value="vis" selected data-en="Visible light (VIS) · Daytime">可见光 VIS · 日间</option><option value="ir" data-en="JMA B13 grayscale infrared · Day and night">JMA B13 灰度红外 · 昼夜</option></select></div>
+        <p class="astronomy-note" data-en="MUMI provides the global base. The selected high-resolution channel is fetched on demand and fills gaps while preserving valid clear-sky pixels.">MUMI 为全球基础；高清仅按需请求所选通道，仅补缺测，不覆盖有效晴空。</p>
+        <div class="quality source-choice"><label for="cloudThresholdSource" data-en="Threshold source">门限来源</label><select id="cloudThresholdSource"><option value="mumi" selected data-en="MUMI global base">MUMI 全球基础</option><option value="himawari-vis" data-en="Himawari visible light">Himawari 可见光</option><option value="himawari-ir" data-en="Himawari infrared">Himawari 红外</option></select></div>
+        <label class="range-row"><span data-en="Cloud signal threshold">云信号起点<output id="cloudThresholdOut" for="cloudThreshold">0.18</output></span><input id="cloudThreshold" type="range" min="0" max="1" step="0.01" value="0.18"><small data-en="Values at or below the threshold become zero. The rest are remapped linearly. Preview updates affect only the selected source and reuse downloaded data.">小于等于起点的信号归零，其余线性映射。仅改所选来源，即时预览，不重新下载。</small></label>
+        <span id="thresholdStatus" role="status" aria-live="polite"></span>
+        <div class="astronomy-actions"><button id="sourceFocus" data-en="Center on Himawari coverage">转向 Himawari 覆盖区</button></div>
+        <div class="switch-row"><span data-en="Historical cloud fill">历史云补全<small data-en="Historical texture reference">旧纹理参考</small></span><button id="historicalFill" class="switch" role="switch" aria-checked="false" aria-label="历史云补全" data-en-aria-label="Historical cloud fill"></button></div>
+        <p class="astronomy-note" data-en="Historical fill is off by default and represents past weather. Unknown areas may contain clouds.">历史补全默认关闭，不代表当前天气；未知区域不等于晴空。</p>
+      </details>
+      <details class="debug-category" id="debugMaterial"><summary data-en="Advanced materials">高级材质</summary>
+        <label class="range-row"><span data-en="Terrain normal strength">地形法线强度<output id="normalStrengthOut" for="normalStrength">1.0×</output></span><input id="normalStrength" type="range" min="0" max="8" step="0.1" value="1"><small data-en="1× uses the baseline elevation. Higher values exaggerate terrain.">1 倍为高度基准，增大为艺术夸张。</small></label>
+        <label class="range-row"><span data-en="Terrain texture parallax">地形纹理视差<output id="parallaxOut" for="parallax">0.5×</output></span><input id="parallax" type="range" min="0" max="6" step="0.1" value="0.5"><small data-en="Changes texture sampling while preserving the globe silhouette.">改变纹理采样，不改变球体轮廓。</small></label>
+        <label class="range-row"><span data-en="Deterministic cloud subdivision">云段确定性细分<output id="cloudRefinementOut" for="cloudRefinement" data-en="0.65 · Level 3 / 1.75× budget">0.65 · 3档 / 1.75×预算</output></span><input id="cloudRefinement" type="range" min="0" max="1" step="0.01" value="0.65"><small data-en="Levels 0–4 use 1–2× the base cloud sampling budget. Higher levels cost more to render.">0–4 档，对应 1–2 倍基础云预算；更高档位增加计算成本。</small></label>
+        <label class="range-row"><span data-en="Ocean roughness">海洋粗糙度<output id="oceanRoughnessOut" for="oceanRoughness">0.27</output></span><input id="oceanRoughness" type="range" min="0.12" max="0.65" step="0.01" value="0.27"></label>
+        <div class="quality source-choice"><label for="debugView" data-en="Diagnostic views">验收视图</label><select id="debugView"><option value="0" selected data-en="Normal rendering">正常渲染</option><option value="1" data-en="Surface albedo">地表反照率</option><option value="2" data-en="Terrain normals">地形法线</option><option value="3" data-en="Visible fraction of the solar disc">太阳圆盘可见率</option><option value="4" data-en="Shared city light gate · Linear">城市共用 gate · 线性</option><option value="5" data-en="Cloud light attenuation 1−exp(−tau) · Linear">云遮光 1−exp(−tau) · 线性</option></select></div>
+        <label class="range-row" title="90 km 基准边界与散射剖面同步缩放，近似保持柱光学厚度" data-en-title="Scale the 90 km model boundary and scattering profile together to approximately preserve column optical depth"><span data-en="Atmosphere thickness">大气厚度<output id="atmosphereThicknessOut" for="atmosphereThickness">1.00× · 90.00 km</output></span><input id="atmosphereThickness" type="range" min="0.25" max="100" step="0.05" value="1"><small data-en="Artistic scaling independent of cloud geometry.">艺术缩放，与云层几何高度独立。</small></label>
+        <div class="switch-row"><span data-en="Cloud shadows in the atmosphere">云遮挡大气<small data-en="Artistic approximation">艺术近似</small></span><button id="cloudAtmosShadow" class="switch on" role="switch" aria-checked="true" aria-label="云遮挡大气" data-en-aria-label="Cloud shadows in the atmosphere"></button></div>
+      </details>
+      <details class="debug-category" id="debugCloudData"><summary data-en="Data details">数据详情</summary>
+        <div class="cloud-card"><div class="cloud-card-top"><span id="cloudState" data-en="Waiting for three IFS cloud layers">IFS 三层云待载入</span></div><div id="cloudObserved" data-en="Nominal product time: —">产品名义时次：—</div><div id="cloudFetched" data-en="Retrieved: —">获取时间：—</div><p id="cloudNotice" data-en="Cloud cover comes from an ECMWF forecast.">云量来自 ECMWF 模式预报。</p></div>
+        <p id="cloudSourceNote" class="astronomy-note" data-en="IFS mode uses only forecast data.">IFS 模式不请求卫星数据。</p>
+        <output id="cloudBaseState" role="status" aria-live="polite" class="cloud-base-state" data-en="Waiting for data status">等待数据状态</output>
+        <output id="cloudStreamState" role="status" class="astronomy-note" data-en="Waiting for cloud map status">等待云图状态</output>
+        <div class="runtime-data"><span id="clock"></span><span id="fps">— FPS</span></div>
+      </details>
+    </div>
+  </div>
+</aside>
+<footer>
+  <span class="data-credit" data-en="Earth Now">地球遥测</span>
+  <span class="hints" data-en="Drag to rotate · Double-click the surface to focus / double-click again to return">拖动旋转 · 双击地表聚焦 / 再次双击返回</span>
+  <a class="version" href="https://github.com/UTwelve" target="_blank" rel="noopener noreferrer" aria-label="UTwelve · GitHub">UTwelve <span aria-hidden="true">↗</span></a>
+</footer>
+<dialog id="sourceDialog" aria-labelledby="sourceTitle">
+  <button class="close-dialog" id="closeSources" aria-label="关闭来源说明" data-en-aria-label="Close source information">×</button>
+  <h2 id="sourceTitle" data-en="Sources and usage limits">来源与使用边界</h2>
+  <p data-en="Web edition · Seasonal surface and night maps up to 8K, no local detail tiles or desktop audio. Some feeds require cross-origin permission and may fall back to dated samples. Non-commercial use only.">网页版 · 四季地表及夜光最高 8K，不含近景分块和桌面音频。部分在线来源受跨域限制，可能回退到带日期的样本。仅供非商业使用。</p><p><a href="CREDITS.md" target="_blank" rel="noopener">数据、作者与许可 / Data &amp; credits</a></p><h3 data-en="Cloud data and update intervals">云图数据与检查间隔</h3>
+  <p data-en="Default source: ">默认使用<a href="https://www.ecmwf.int/en/forecasts/datasets/open-data" target="_blank" rel="noreferrer">ECMWF IFS 0.1°</a><span data-en=" low, middle and high cloud cover. Contains modified ECMWF forecast data, CC BY 4.0. The site quantizes, packages and artistically remaps the data.">低、中、高三层云量。Contains modified ECMWF forecast data，CC BY 4.0。本项目进行了量化、打包与艺术转换。</span></p>
+  <dl class="source-cadence">
+    <div><dt>ECMWF IFS</dt><dd data-en="The browser checks every 3 hours by default. Other options are 6, 12 or 24 hours, at startup only, or off. ECMWF starts a new run every 6 hours. Near-term valid times are 3 hours apart. The 0.1° forecast is published about 2 hours after the 0.25° forecast. The offline fallback is a fixed sample.">壁纸默认每 3 小时检查，可选 6、12、24 小时、仅启动时检查或关闭。ECMWF 每 6 小时起报，近期预报有效时次间隔 3 小时，0.1° 比 0.25° 约晚两小时发布。离线备用预报为固定样本。</dd></div>
+    <div><dt>EUMETSAT MUMI</dt><dd data-en="Satellite mode checks for a shared product time every 5 minutes. Current products are 3 hours apart. ">卫星模式下每 5 分钟检查共同产品时次，当前产品时次间隔为 3 小时。<a href="https://clouds.matteason.co.uk/" target="_blank" rel="noreferrer">Mat Eason / live-cloud-maps</a><span data-en=" is used if the main source fails. Its image time may be unknown.">由主源失败时触发，图像时次可能未知。</span></dd></div>
+    <div><dt data-en="Himawari visible light and infrared">Himawari 可见光与红外</dt><dd data-en="With the high-resolution overlay enabled, the wallpaper checks product times every 5 minutes and fetches tiles in view. ">启用高清叠加后每 5 分钟检查产品时次，瓦片按视域获取。<a href="https://www.data.jma.go.jp/mscweb/en/himawari89/space_segment/spsg_ahi.html#obs" target="_blank" rel="noreferrer">JMA AHI</a><span data-en=" typically scans the full disc every 10 minutes. See each online product’s metadata for available times.">通常每 10 分钟扫描一次全圆盘，各在线产品的可用时次以元数据为准。</span></dd></div>
+  </dl>
+  <p data-en="Sources have independent coverage. Missing observations and clear sky are handled separately. See each provider’s licence and redistribution terms.">各源覆盖独立，缺测区域与晴空分别处理。产品许可和再分发条件以供应方说明为准。</p>
+  <h3 data-en="Surface, night lights and astronomy">地表、夜光与天文</h3>
+  <p data-en="Surface, historical clouds and night lights come from ">地表、历史云与夜光来自<a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noreferrer">Solar System Scope</a><span data-en=" (CC BY 4.0). Terrain comes from ">（CC BY 4.0）。地形来自</span><a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/topography-bathymetry-maps/" target="_blank" rel="noreferrer">NASA Blue Marble / GEBCO</a><span data-en=" (credit: Jesse Allen / NASA Earth Observatory / BODC). These assets are bundled. The seasonal surface uses NASA’s historical monthly composites from 2004 according to simulation UTC. Sun and Moon positions are calculated by ">，署名 Jesse Allen / NASA Earth Observatory / BODC。这些素材随版本交付。季节地表按模拟 UTC 选用 NASA 2004 年历史月合成。日月位置由</span><a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noreferrer">Astronomy Engine</a><span data-en=" (MIT) locally.">（MIT）在本地计算。</span></p>
+  <h3 data-en="Points of interest data and update intervals">兴趣点数据与检查间隔</h3>
+  <dl class="source-cadence">
+    <div><dt data-en="City clocks and weather">城市时钟与天气</dt><dd data-en="City time uses the local clock and IANA time zones. The browser queries ">城市时间由本地时钟和 IANA 时区计算。网页每 30 分钟查询<a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a><span data-en=" every 30 minutes and after a city change. Weather timestamps come from the data response.">，更改城市后重新查询。天气时标来自数据响应。</span></dd></div>
+    <div><dt data-en="Earthquakes">地震</dt><dd data-en="Every 10 minutes the wallpaper queries ">网页每 10 分钟查询<a href="https://earthquake.usgs.gov/earthquakes/feed/" target="_blank" rel="noreferrer">USGS</a><span data-en=" for M2.5+ events over the past 24 hours.">最近 24 小时的 M2.5+ 事件。</span></dd></div>
+    <div><dt data-en="Volcanoes and storms">火山与风暴</dt><dd data-en="Every 30 minutes the wallpaper checks ">网页每 30 分钟检查<a href="https://eonet.gsfc.nasa.gov/" target="_blank" rel="noreferrer">NASA EONET</a><span data-en=" for open volcanic events and recorded storm tracks.">。火山显示开放事件，风暴轨迹使用已有记录。</span></dd></div>
+    <div><dt data-en="Satellite fire detections">卫星火点</dt><dd data-en="Every 3 hours the wallpaper checks ">网页每 3 小时检查<a href="https://firms.modaps.eosdis.nasa.gov/" target="_blank" rel="noreferrer">NASA FIRMS</a><span data-en=" for NOAA‑20 VIIRS data over the past 24 hours.">最近 24 小时的 NOAA‑20 VIIRS 数据。</span></dd></div>
+    <div><dt data-en="Airports">机场</dt><dd data-en="The wallpaper includes ">随版本附带<a href="https://ourairports.com/data/" target="_blank" rel="noreferrer">OurAirports</a><span data-en=" data. Nearby airports are filtered every 10 minutes or when the view center changes.">数据。网页每 10 分钟或视域中心变化时重新筛选附近机场。</span></dd></div>
+    <div><dt data-en="ISS and Tiangong">ISS 和天宫</dt><dd data-en="The browser checks positions and altitudes every 30 seconds. ISS data comes from ">网页每 30 秒检查位置与高度。ISS 使用<a href="https://wheretheiss.at/" target="_blank" rel="noreferrer">Where the ISS at?</a><span data-en=" with fallback ISS and Tiangong positions calculated using ">，备用位置和天宫位置使用</span><a href="https://orbitnight.com/" target="_blank" rel="noreferrer">OrbitNight</a><span data-en=" orbital predictions.">轨道推算。</span></dd></div>
+  </dl>
+  <p data-en="Online checks depend on enabled layers, page visibility. Some layers may check early when the view changes.">在线检查取决于图层是否启用、网页是否可见。个别图层可能因视域变化提前查询。</p>
+  <h3 data-en="Current data status">当前数据状态</h3>
+  <div id="currentDataStatus" class="source-status" role="status" aria-live="off"></div>
+  <h3 data-en="Artistic rendering and physical scale">艺术渲染与物理尺度</h3>
+  <output id="effectiveScale" hidden></output>
+  <p data-en="Physical scale can use standard atmosphere and typical cloud heights. For cloud classes and heights, see the ">物理尺度模式可按标准大气和典型云层取值。云类与高度的参考资料见<a href="https://cloudatlas.wmo.int/en/useful-concepts.html" target="_blank" rel="noreferrer" data-en="WMO International Cloud Atlas">WMO 国际云图集</a><span data-en=".">。</span></p>
+  <p data-en="Cloud extinction, cloud heights, night light scattering and the atmosphere use artistic approximations. Do not use this view to assess current weather. Astronomy playback does not replay weather.">云量到消光、云层高度、夜光散射与大气均包含艺术近似，不是实测云厚、辐亮度或当前天气真值；不用于气象判断。天文时间播放不回放天气。</p>
+  <p><a href="assets/credits.json" target="_blank" rel="noreferrer" data-en="Asset and data credits">素材与数据署名</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" data-en="CC BY 4.0 licence">CC BY 4.0 许可</a></p>
+</dialog>
+<dialog id="cloudInspector" aria-labelledby="inspectionTitle" aria-describedby="inspectionIntro">
+<button class="close-dialog" id="closeInspector" aria-label="关闭当前云图检查器" data-en-aria-label="Close current cloud map inspector" autofocus>×</button>
+<span class="eyebrow" data-en="Current satellite input">当前卫星输入</span><h2 id="inspectionTitle" data-en="Current cloud map · Original image and actual input">当前云图 · 原图与实际输入</h2>
+<p class="inspection-intro" id="inspectionIntro" data-en="Inspect a resident tile near the view center, including its downloaded original, processing and coverage. The globe is not observed at a single instant. The checkerboard marks transparency.">检查当前视域中心附近的一块驻留瓦片及其已获取原 Blob、处理与覆盖；不是整球同一观测时刻。棋盘格表示透明区域，不是云或晴空。</p>
+<dl id="inspectionMetadata" class="inspection-metadata"></dl>
+<p id="inspectionStatus" role="status" aria-live="polite"></p>
+<div id="inspectionGrid" class="inspection-grid"></div>
+<p class="inspection-warning" data-en="Unknown areas may contain clouds. Historical fill uses old textures. Nominal product time can differ from pixel observation time. Visual processing does not measure cloud cover, thickness or altitude.">未知不是晴空。历史补全是旧纹理参考，不是当前天气。产品名义时次不是每个像素的实拍时间；视觉提取不是实测云量、云厚或云顶高度。</p>
+</dialog>
+<dialog id="forecastInspector" aria-labelledby="forecastTitle"><button id="forecastClose" class="close-dialog" aria-label="关闭IFS原图" data-en-aria-label="Close raw IFS cloud maps">×</button><h2 id="forecastTitle" data-en="ECMWF cloud-source maps">ECMWF 云源原图</h2><p id="forecastFrameStatus" role="status"></p><p data-en="Cloud cover is shown linearly; TCLW/TCIW are logarithmic previews of kg/m², not the rendering texture. Online updates download all five fields for one forecast time. TCC is a local comparison only.">云量按线性灰度显示；TCLW／TCIW为kg/m²的对数预览，不是渲染输入。在线更新下载同一时次的五个字段；TCC仅为本地对照。</p><div id="forecastImages" class="inspection-grid"></div><p data-en="Contains modified ECMWF forecast data · CC BY 4.0. Cloud heights and extinction use artistic approximations.">Contains modified ECMWF forecast data · CC BY 4.0。云高及消光为艺术近似。</p></dialog>
+<script defer src="assets/astronomy.browser.min.js"></script><script defer src="astronomy-time.js"></script><script defer src="assets/textures.js"></script><script defer src="photometry.js"></script><script defer src="airglow.js"></script><script defer src="airglow-reference.js"></script><script defer src="cloud-shadow-cache.js"></script><script defer src="assets/viirs/manifest.js"></script><script defer src="viirs-night.js"></script><script defer src="night-blur-bake.js"></script><script defer src="night-scatter.js"></script><script defer src="volume-resolution.js"></script><script defer src="assets/surface-tiles/manifest.js"></script><script defer src="surface-stream.js"></script><script defer src="shaders.js"></script><script defer src="surface-shader.js"></script><script defer src="live-clouds.js"></script><script defer src="jma-infrared.js"></script><script defer src="cloud-stream.js"></script><script defer src="cloud-inspector.js"></script><script defer src="assets/stars-bsc5.js"></script><script defer src="sun-lens.js"></script><script defer src="cloud-remap.js"></script><script defer src="cloud-sources.js"></script><script defer src="physical-camera.js"></script><script defer src="light-controls.js"></script><script defer src="celestial-assets.js"></script><script defer src="app.js"></script><script defer src="camera-controls.js"></script><script defer src="season.js"></script><script defer src="assets/ifs-sample.js"></script><script defer src="assets/ifs-water-sample.js"></script><script defer src="ifs-online.js"></script><script defer src="ifs-clouds.js"></script>
+<script src="media-input.js"></script>
+<script src="earth-effects.js"></script>
+<script src="signal-capture.js"></script>
+
+<script>window.earthI18n.bindStatic();</script>
+<dialog id="webSettings" aria-labelledby="webTitle">
+  <div class="webHead">
+    <div><small>EARTH NOW / UTWELVE</small><h2 id="webTitle"></h2></div>
+    <button type="button" id="webLang"></button><button type="button" id="webClose" aria-label="关闭 / Close">×</button>
+  </div>
+  <div class="webTools"><input id="webSearch" type="search" autocomplete="off" spellcheck="false"><button id="webChanged" type="button" aria-pressed="false"></button></div>
+  <div id="webShortcuts"></div>
+  <div id="webGroups"></div>
+  <div class="webFoot"><button id="webCredits" type="button"></button><output id="webSave" aria-live="polite"></output><button id="webReset" type="button"></button></div>
+</dialog>
+<script defer src="web-schema.js"></script><script defer src="web.js"></script></body>
+</html>

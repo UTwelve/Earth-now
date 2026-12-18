@@ -1,0 +1,8 @@
+/* Earth Now v1.0.0: camera controls occupy only their visible button bounds. */
+#earthCameraControls{display:flex;gap:7px;align-items:center;pointer-events:none;width:max-content;max-width:100%;padding:0 0 3px}
+#earthCameraControls[hidden],.clean #earthCameraControls{display:none!important}
+#earthCameraControls button{pointer-events:auto;display:inline-flex;gap:6px;align-items:center;justify-content:center;padding:5px 8px;min-height:28px;font:10px/1.3 var(--mono);letter-spacing:.06em;background:rgba(0,0,0,.52);color:var(--muted);border:1px solid var(--line);border-radius:0;cursor:pointer}
+#earthCameraControls button svg{width:16px;height:16px;display:block;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#earthCameraControls button.active{color:var(--accent);border-color:var(--accent)}
+#earthCameraControls button:disabled{opacity:.38;cursor:default}
+#earthCameraControls button:focus-visible{outline:1px solid var(--accent);outline-offset:3px}

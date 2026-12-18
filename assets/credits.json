@@ -1,0 +1,399 @@
+{
+  "name": {
+    "zh": "地球遥测",
+    "en": "Earth Now"
+  },
+  "author": {
+    "zh": "海葵十二 UTwelve",
+    "en": "UTwelve"
+  },
+  "attribution": "Earth textures by Solar System Scope, based on NASA imagery, licensed under CC BY 4.0.",
+  "creator": "Solar System Scope",
+  "license": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "short_name": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "source_page": "https://www.solarsystemscope.com/textures/",
+  "height_source": {
+    "creator": "Imagery by Jesse Allen, NASA's Earth Observatory, using GEBCO data produced by the British Oceanographic Data Centre",
+    "source_page": "https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/topography-bathymetry-maps/",
+    "source_url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/topography/gebco_08_rev_elev_5400x2700.jpg",
+    "terms": "NASA Earth Observatory imagery reuse guidance; retain NASA/GEBCO/BODC credit. This asset is separate from Solar System Scope CC BY 4.0 textures.",
+    "source_file": "nasa-gebco-height-5400x2700.jpg",
+    "source_dimensions": [
+      5400,
+      2700
+    ],
+    "source_sha256": "97828a87bcb6549a527232455e478c5f9e4556f761b37d620a46446da17593ab",
+    "source_bytes": 1244508,
+    "output_file": "height.png",
+    "output_dimensions": [
+      4096,
+      2048
+    ],
+    "height_range_m": [
+      0,
+      6400
+    ],
+    "modifications": "Resampled 4K height map and lossless PNG re-encoding; surface parallax."
+  },
+  "star_catalog": "Yale Bright Star Catalog, 5th Revised Ed. (Hoffleit & Warren 1991, NASA/ADC & CDS), public domain. 8404 stars V<=6.5, J2000; parsed from github.com/brettonw/YaleBrightStarCatalog bsc5-short.json; B-V derived from catalog Teff (Ballesteros 2012 inverse). Embedded locally as assets/stars-bsc5.js, no runtime network.",
+  "iconmind": {
+    "use": "兴趣点线框图标",
+    "license": "MIT",
+    "url": "https://iconmind.dev"
+  },
+  "surface_textures_v030": {
+    "seasons": "NASA Blue Marble Next Generation 2004 monthly (Jan/Apr/Jul/Oct), 21600x10800 source, Lanczos downsampled to 8192/4096/2048",
+    "night": "Solar System Scope 8k_earth_nightmap.jpg (CC BY 4.0), 8192 used as-is, 4096/2048 Lanczos downsampled"
+  },
+  "cloud_sources_v170": {
+    "provider": "ECMWF",
+    "license": "CC BY 4.0",
+    "source": "https://data.ecmwf.int/forecasts/",
+    "fields": [
+      "lcc",
+      "mcc",
+      "hcc",
+      "tclw",
+      "tciw"
+    ],
+    "sampleRunUTC": "2026-12-02T18:00:00.000Z",
+    "sampleValidUTC": "2026-12-03T06:00:00.000Z",
+    "units": {
+      "lcc": "1",
+      "mcc": "1",
+      "hcc": "1",
+      "tclw": "kg m-2",
+      "tciw": "kg m-2"
+    },
+    "processing": "Reordered regular 0.1 degree forecast; cover stored as Uint8, condensate Float32 without grayscale/log encoding; phase mass-to-extinction uses assumed particle sizes and normalized non-retrieved height profile",
+    "licenseURL": "https://www.ecmwf.int/en/forecasts/datasets/open-data"
+  },
+  "night_light_source_v180": {
+    "producer": "Earth Observation Group, Payne Institute for Public Policy, Colorado School of Mines",
+    "product": "VIIRS VNL V2.2 annual 2025 average_masked",
+    "unit": "nW cm-2 sr-1",
+    "source": "https://data-geo.baobabtech.app/vnl/v22/2025/average_masked.tif",
+    "officialProduct": "https://eogdata.mines.edu/products/vnl/",
+    "license": "CC BY 4.0 per product mirror; attribution retained",
+    "notice": "This product was made utilizing VIIRS Nighttime Lights (VNL V2.2) data produced by the Earth Observation Group, Payne Institute for Public Policy, Colorado School of Mines.",
+    "processing": "Local multilevel Float32 deflate payloads, area averaged bases; negative values zeroed, polar gaps not extrapolated. R16F scaled storage. Display RGB is a model, not original photograph or calibrated visible cd/m².",
+    "sourceTrust": "Independent public mirror; file hashes verified against mirror manifest, not independently compared with authenticated EOG original."
+  },
+  "environment": {
+    "aurora": "NOAA SWPC OVATION, planetary Kp, real-time solar wind (RTSW). Forecast probability and artistic emission, not imagery. https://services.swpc.noaa.gov/",
+    "wind": {
+      "title": "ECMWF Integrated Forecasting System (IFS) — 10 metre wind",
+      "credit": "Contains modified ECMWF open data (2026), licensed under CC BY 4.0. ECMWF does not endorse this product.",
+      "source": "https://www.ecmwf.int/en/forecasts/datasets/open-data",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "fields": [
+        "10u: eastward m/s",
+        "10v: northward m/s"
+      ],
+      "kind": "Model forecast, not station observations or measured cloud motion",
+      "sample": {
+        "runUTC": "2026-12-17T00:00:00Z",
+        "validUTC": "2026-12-17T09:00:00Z",
+        "index": "https://data.ecmwf.int/forecasts/20261217/00z/ifs/0p25/oper/20261217000000-9h-oper-fc.index",
+        "indexSHA256": "6d74bd6c1e1e397e7d65036e5e07ee03cfce0224c3fd36b47e9ba4af096ec539",
+        "grib": "https://data.ecmwf.int/forecasts/20261217/00z/ifs/0p25/oper/20261217000000-9h-oper-fc.grib2",
+        "byteRangeInclusive": [
+          21392015,
+          22854373
+        ],
+        "gribRangeSHA256": "a18e2d6ff6742f88ed9a3f26288637f811aac5193a63a3d3205144fe1c2fa93a",
+        "file": "wind-data.js",
+        "fileSHA256": "b492c23bf3694a3f7fb31ed54e894556cf0e90a8da5adfcba45fcb1f03419623"
+      },
+      "changes": "0.25 degree regular grid averaged in 1 degree cells (trapezoidal quadrature in lon/lat, not area weighted), north to south and west to east, first centre -179.5, 89.5. Local sample rounded to 0.01 m/s, interleaved signed 16-bit little endian; live data Float32. Particle displacement is accelerated; using surface wind for cloud animation is illustrative only."
+    },
+    "aerosol": {
+      "source": "Copernicus Atmosphere Monitoring Service (CAMS) global model via Open-Meteo",
+      "attribution": "Contains modified Copernicus Atmosphere Monitoring Service information 2026; Open-Meteo CC BY 4.0. Neither the European Commission nor ECMWF is responsible for use of this information.",
+      "docs": "https://open-meteo.com/en/docs/air-quality-api",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "usage": "Open-Meteo hosted free API is for non-commercial use; confirm quota/licensing before distribution.",
+      "grid": "48 x 24, 7.5 degree cell centers from (-176.25,86.25) eastwards then southwards, nearest available grid point, not native resolution",
+      "units": "Unix ms valid time UTC, dimensionless AOD 550 nm, surface dust μg/m³"
+    },
+    "observations": {
+      "title": "Marine and aviation surface observations / 海洋与航空地面观测",
+      "usage": "Publicly available NOAA/NWS observations, reformatted and filtered. Station coverage varies; includes coastal stations and SPECI reports. Not for navigation, flight planning or safety decisions. No NOAA endorsement implied.",
+      "policy": "https://www.weather.gov/disclaimer",
+      "sources": [
+        {
+          "id": "buoys",
+          "attribution": "NOAA / National Weather Service / National Data Buoy Center (NDBC), Latest Observations",
+          "url": "https://www.ndbc.noaa.gov/data/latest_obs/latest_obs.txt",
+          "documentation": "https://www.ndbc.noaa.gov/faq/measdes.shtml",
+          "sha256Original": "b66658e02aef074e85454f35b6cf66ee2e7982c84e89c6f7c479a002551d7da5",
+          "originalFormat": "latest_obs.txt",
+          "stations": 816,
+          "firstUTC": "2026-12-17T05:55:00.000Z",
+          "lastUTC": "2026-12-17T08:45:00.000Z",
+          "fields": [
+            "station",
+            "latitude (deg)",
+            "longitude (deg)",
+            "observed (Unix ms)",
+            "air (C)",
+            "wind (m/s)",
+            "water (C)",
+            "significant wave height (m)",
+            "pressure (hPa)"
+          ]
+        },
+        {
+          "id": "metar",
+          "attribution": "NOAA / National Weather Service / Aviation Weather Center (AWC), METAR and SPECI cache",
+          "url": "https://aviationweather.gov/data/cache/metars.cache.csv.gz",
+          "documentation": "https://aviationweather.gov/data/api/",
+          "sha256Original": "bfc5ecaeff0fa66d16e2dca4bd7ee1a53f4c0eea765590b48a30ec0130662382",
+          "originalFormat": "metars.cache.csv.gz",
+          "stations": 5063,
+          "firstUTC": "2026-12-17T07:28:00.000Z",
+          "lastUTC": "2026-12-17T08:48:00.000Z",
+          "fields": [
+            "station",
+            "latitude (deg)",
+            "longitude (deg)",
+            "observed (Unix ms)",
+            "air (C)",
+            "wind (m/s)",
+            "visibility (statute mi, + means greater than)",
+            "flight category"
+          ]
+        }
+      ]
+    },
+    "orbits": "CelesTrak GP, https://celestrak.org/NORAD/elements/; satellite.js 6.0.1 MIT, see space-satellite-LICENSE.md",
+    "infrastructure": "OpenFlights / Airline Route Mapper historical routes ODbL 1.0; WRI Global Power Plant Database CC BY 4.0; TeleGeography via Steve Song 2022 Open Undersea Cable Map CC BY-NC-SA 3.0, noncommercial, attribution, share alike. Schematic only. See infra-licenses.txt for sources and licenses."
+  },
+  "moon": "Solar System Scope, CC BY 4.0, re-encoded 2K moon texture https://www.solarsystemscope.com/textures/",
+  "textures": [
+    {
+      "key": "day",
+      "file": "8k_earth_daymap.jpg",
+      "source": "https://www.solarsystemscope.com/textures/download/8k_earth_daymap.jpg"
+    },
+    {
+      "key": "night",
+      "file": "4k_earth_nightmap.jpg",
+      "source": "https://www.solarsystemscope.com/textures/download/8k_earth_nightmap.jpg"
+    },
+    {
+      "key": "clouds",
+      "file": "8k_earth_clouds.jpg",
+      "source": "https://www.solarsystemscope.com/textures/download/8k_earth_clouds.jpg"
+    },
+    {
+      "key": "specular",
+      "file": "8k_earth_specular_map.jpg",
+      "source": "https://www.solarsystemscope.com/textures/download/8k_earth_specular_map.tif"
+    }
+  ],
+  "sources": [
+    {
+      "name": "NASA",
+      "use": "Seasonal Blue Marble surface, terrain and GIBS visible satellite tiles",
+      "evidence": [
+        "surface/manifest.json",
+        "../app.js",
+        "../cloud-stream.js"
+      ],
+      "url": "https://gibs.earthdata.nasa.gov/wmts/epsg4326/best"
+    },
+    {
+      "name": "Solar System Scope",
+      "use": "Legacy night-light fallback, historical cloud and material textures",
+      "evidence": [
+        "../app.js",
+        "../live-clouds.js",
+        "surface/manifest.json"
+      ],
+      "url": "https://www.solarsystemscope.com/textures/",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "name": "ECMWF",
+      "use": "Bundled and online three-layer cloud forecasts",
+      "evidence": [
+        "ifs/manifest.json",
+        "../ifs-online.js"
+      ],
+      "url": "https://data.ecmwf.int/forecasts/",
+      "license": "CC BY 4.0; contains modified ECMWF forecast data",
+      "license_url": "https://confluence.ecmwf.int/spaces/DAC/pages/514772488"
+    },
+    {
+      "name": "JMA",
+      "use": "Himawari visible products via NASA GIBS and direct B13/TBB infrared tiles",
+      "evidence": [
+        "../cloud-stream.js",
+        "../jma-infrared.js"
+      ],
+      "url": "https://www.jma.go.jp/bosai/himawari/data/satimg/"
+    },
+    {
+      "name": "NOAA",
+      "use": "NOAA-20 VIIRS fire detections distributed by NASA FIRMS",
+      "evidence": [
+        "../poi-events.js"
+      ],
+      "url": "https://firms2.modaps.eosdis.nasa.gov/data/active_fire/noaa-20-viirs-c2/csv/J1_VIIRS_C2_Global_24h.csv"
+    },
+    {
+      "name": "Mat Eason",
+      "use": "Fallback online cloud composite",
+      "evidence": [
+        "../live-clouds.js"
+      ],
+      "url": "https://clouds.matteason.co.uk/",
+      "processing_reference": "https://github.com/matteason/live-cloud-maps",
+      "license": "CC0-1.0 covers reference processing code only; satellite data retain provider terms."
+    },
+    {
+      "name": "Open-Meteo",
+      "use": "City weather, time zones and first online geocoding fallback",
+      "evidence": [
+        "../poi-places.js"
+      ],
+      "url": "https://open-meteo.com/",
+      "terms_url": "https://open-meteo.com/en/terms",
+      "license": "CC BY 4.0 data; free API for non-commercial use"
+    },
+    {
+      "name": "GeoNames",
+      "use": "Geocoding data returned by Open-Meteo",
+      "evidence": [
+        "../poi-places.js"
+      ],
+      "url": "https://open-meteo.com/en/docs/geocoding-api",
+      "license": "CC BY 4.0"
+    },
+    {
+      "name": "OpenStreetMap",
+      "use": "Nominatim second geocoding fallback",
+      "evidence": [
+        "../poi-places.js"
+      ],
+      "url": "https://nominatim.openstreetmap.org/search",
+      "terms_url": "https://operations.osmfoundation.org/policies/nominatim/",
+      "license": "ODbL",
+      "attribution": "© OpenStreetMap contributors"
+    },
+    {
+      "name": "USGS",
+      "use": "Recent earthquake feed",
+      "evidence": [
+        "../poi-events.js"
+      ],
+      "url": "https://earthquake.usgs.gov/earthquakes/feed/"
+    },
+    {
+      "name": "NASA EONET",
+      "use": "Open volcano events and recorded storm tracks",
+      "evidence": [
+        "../poi-events.js"
+      ],
+      "url": "https://eonet.gsfc.nasa.gov/"
+    },
+    {
+      "name": "NASA FIRMS",
+      "use": "Satellite active-fire detections",
+      "evidence": [
+        "../poi-events.js"
+      ],
+      "url": "https://firms.modaps.eosdis.nasa.gov/"
+    },
+    {
+      "name": "OurAirports",
+      "use": "Bundled major civil airport snapshot",
+      "evidence": [
+        "../poi-places.js"
+      ],
+      "url": "https://ourairports.com/data/",
+      "license": "Public domain"
+    },
+    {
+      "name": "OrbitNight",
+      "use": "ISS fallback and Tiangong position predictions",
+      "evidence": [
+        "../poi-moving.js"
+      ],
+      "url": "https://orbitnight.com/",
+      "endpoint": "https://orbitnight.com/api/v1/satellites"
+    },
+    {
+      "name": "Where the ISS at?",
+      "use": "ISS position and altitude",
+      "evidence": [
+        "../poi-moving.js"
+      ],
+      "url": "https://wheretheiss.at/",
+      "endpoint": "https://api.wheretheiss.at/v1/satellites/25544"
+    },
+    {
+      "name": "Yale Bright Star Catalog",
+      "use": "Bundled BSC5 star field",
+      "evidence": [
+        "stars-bsc5.js",
+        "../sun-lens.js"
+      ],
+      "attribution": "Hoffleit & Warren 1991, NASA/ADC & CDS",
+      "license": "Public domain; see star_catalog below."
+    },
+    {
+      "name": "Astronomy Engine",
+      "use": "Local solar and lunar ephemerides",
+      "evidence": [
+        "astronomy.browser.min.js",
+        "../astronomy-time.js"
+      ],
+      "url": "https://github.com/cosinekitty/astronomy",
+      "license": "MIT",
+      "license_file": "astronomy-LICENSE.txt",
+      "attribution": "Copyright (c) 2019-2025 Don Cross"
+    },
+    {
+      "name": "GEBCO",
+      "use": "Terrain elevation underlying the bundled height texture",
+      "evidence": [
+        "../app.js",
+        "credits.json#height_source"
+      ],
+      "url": "https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/topography-bathymetry-maps/",
+      "attribution": "Jesse Allen / NASA Earth Observatory / GEBCO / BODC"
+    },
+    {
+      "name": "British Oceanographic Data Centre",
+      "use": "GEBCO terrain source attribution",
+      "evidence": [
+        "credits.json#height_source"
+      ],
+      "attribution": "Retain NASA / GEBCO / BODC credit as recorded in height_source."
+    },
+    {
+      "name": "IconMind",
+      "use": "POI outline icons",
+      "evidence": [
+        "../poi.js"
+      ],
+      "url": "https://iconmind.dev",
+      "license": "MIT"
+    },
+    {
+      "name": "EOG",
+      "use": "VIIRS2025 local streaming night radiance",
+      "evidence": [
+        "viirs/manifest.json",
+        "../viirs-night.js"
+      ],
+      "url": "https://eogdata.mines.edu/products/vnl/"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "title": "Marine and aviation surface observations / 海洋与航空地面观测",
+  "usage": "Publicly available NOAA/NWS observations, reformatted and filtered. Station coverage varies; includes coastal stations and SPECI reports. Not for navigation, flight planning or safety decisions. No NOAA endorsement implied.",
+  "policy": "https://www.weather.gov/disclaimer",
+  "sources": [
+    {
+      "id": "buoys",
+      "attribution": "NOAA / National Weather Service / National Data Buoy Center (NDBC), Latest Observations",
+      "url": "https://www.ndbc.noaa.gov/data/latest_obs/latest_obs.txt",
+      "documentation": "https://www.ndbc.noaa.gov/faq/measdes.shtml",
+      "sha256Original": "b66658e02aef074e85454f35b6cf66ee2e7982c84e89c6f7c479a002551d7da5",
+      "originalFormat": "latest_obs.txt",
+      "stations": 816,
+      "firstUTC": "2026-12-17T05:55:00.000Z",
+      "lastUTC": "2026-12-17T08:45:00.000Z",
+      "fields": [
+        "station",
+        "latitude (deg)",
+        "longitude (deg)",
+        "observed (Unix ms)",
+        "air (C)",
+        "wind (m/s)",
+        "water (C)",
+        "significant wave height (m)",
+        "pressure (hPa)"
+      ]
+    },
+    {
+      "id": "metar",
+      "attribution": "NOAA / National Weather Service / Aviation Weather Center (AWC), METAR and SPECI cache",
+      "url": "https://aviationweather.gov/data/cache/metars.cache.csv.gz",
+      "documentation": "https://aviationweather.gov/data/api/",
+      "sha256Original": "bfc5ecaeff0fa66d16e2dca4bd7ee1a53f4c0eea765590b48a30ec0130662382",
+      "originalFormat": "metars.cache.csv.gz",
+      "stations": 5063,
+      "firstUTC": "2026-12-17T07:28:00.000Z",
+      "lastUTC": "2026-12-17T08:48:00.000Z",
+      "fields": [
+        "station",
+        "latitude (deg)",
+        "longitude (deg)",
+        "observed (Unix ms)",
+        "air (C)",
+        "wind (m/s)",
+        "visibility (statute mi, + means greater than)",
+        "flight category"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+Earth Now • Static infrastructure layers / 地球遥测 · 静态基础设施图层
+
+Three independent datasets in infra-data.js. The source data are adapted for
+an illustrative globe, NOT navigation, routing, engineering or operational use.
+They do not represent current status or traffic. Coordinates are in degrees.
+These notices apply individually to each dataset and its respective adaptation.
+No affiliation or endorsement by the data providers is implied.
+
+1. routes — OpenFlights Airport Database and OpenFlights / Airline Route Mapper
+   Route Database, including airport data from OurAirports, DAFIF and users.
+   https://openflights.org/data.php
+   Contains information from OpenFlights, made available under the Open Database
+   License (ODbL) 1.0: https://opendatacommons.org/licenses/odbl/1-0/
+   Individual contents: Database Contents License (DbCL) 1.0
+   https://opendatacommons.org/licenses/dbcl/1-0/
+   The complete derived route database is distributed here under ODbL 1.0:
+   EarthInfraData.routes is an array of [longitude,latitude,...] polylines.
+   420 undirected links between 304 airports sampled for geographical spread
+   from a 4,000-link hub subset. Great-circle interpolation and rounding added.
+   The route feed ended in June 2014. No timetable or actual tracks are shown.
+   历史航线抽样，按机场间大圆弧示意，并非实际飞行轨迹或现行班表。
+
+2. cables — TeleGeography, Submarine Cable Map (late 2022 snapshot),
+   archived and republished by Steve Song, Open Undersea Cable Map:
+   https://github.com/stevesong/open_undersea_cable_map
+   https://raw.githubusercontent.com/stevesong/open_undersea_cable_map/main/cable/cable-geo.json
+   Original map: https://www.submarinecablemap.com/
+   The archived data and this adaptation are licensed under Creative Commons
+   Attribution-NonCommercial-ShareAlike 3.0 Unported (CC BY-NC-SA 3.0):
+   https://creativecommons.org/licenses/by-nc-sa/3.0/
+   EarthInfraData.cables contains 1,443 schematic [longitude,latitude,...]
+   paths for 521 cable system IDs. Attributes removed, polylines simplified,
+   subdivided and rounded. Includes planned systems; not as-built positions.
+   仅限非商业用途，须署名并以相同方式共享。2022 年归档，含规划线路；
+   线形经过简化和插值，不代表精确敷设位置或当前运行状态。
+
+3. plants — Global Energy Observatory, Google, KTH Royal Institute of Technology
+   in Stockholm, Enipedia, World Resources Institute. Global Power Plant Database.
+   https://github.com/wri/global-power-plant-database
+   https://datasets.wri.org/dataset/globalpowerplantdatabase
+   Creative Commons Attribution 4.0 International (CC BY 4.0):
+   https://creativecommons.org/licenses/by/4.0/
+   EarthInfraData.plants is a flat [longitude,latitude,capacity_MW,...] array.
+   3,162 records from 34,935; largest nameplate capacity per 1.5° grid cell.
+   Plant labels and fuel attributes removed. Display also thinned on screen.
+   按装机容量选取代表电站，非实时发电量。WRI 已停止维护原数据库。
+
+Intermediate preprocessing of routes and plants: younggis / erath-env
+https://github.com/younggis/erath-env/tree/49b60dbf85f551d755660c090905b81bbf3dda1a/backend/earthsim/static
+(flight_routes.json and power_plants.json). The upstream database terms above
+continue to apply. Notice for the repository's own contributions follows:
+
+MIT License
+
+Copyright (c) 2026 younggis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -1,0 +1,67 @@
+/* POI overlay · minimal NASA-punk: near-black, hairline white strokes, monospace telemetry, muted amber. */
+#webcamCard {position:fixed;z-index:2;margin:0;pointer-events:none;user-select:none;color:#fff;font:11px/1.35 Consolas,monospace;letter-spacing:.04em;text-shadow:0 1px 3px #000}
+#webcamCard[hidden],body.clean #webcamCard {display:none}
+#webcamCard img {display:block;width:100%;height:100%;object-fit:cover}
+#webcamCard figcaption {position:absolute;inset:auto 0 0;display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:2px 6px;padding:20px 9px 7px;background:linear-gradient(transparent,#03070bc9)}
+#webcamCard b {color:var(--accent,#ffb000);font-weight:normal}
+#poiCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+#poiStatus, #poiList, #poiLegend {
+  --poi-ink: #f2f2ee; --poi-dim: #8b8b86; --poi-amber: var(--accent, #ffb000); --poi-line: rgba(255,255,255,.62);
+  position: fixed; z-index: 3; color: var(--poi-ink); background: rgba(5,6,8,.9);
+  border: 1px solid var(--poi-line); border-radius: 0; padding: 7px 10px;
+  font: 11px/1.45 ui-monospace, "Cascadia Mono", Consolas, "SFMono-Regular", monospace;
+  letter-spacing: .04em; font-variant-numeric: tabular-nums; box-shadow: none;
+}
+/* Translucent glass only where blur is supported; otherwise keep the solid fallback above. */
+@supports ((backdrop-filter: blur(6px)) or (-webkit-backdrop-filter: blur(6px))) {
+  #poiStatus, #poiList, #poiLegend {
+    background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  }
+}
+#poiStatus { left: 24px; bottom: 51px; max-width: min(460px, calc(100vw - 48px)); pointer-events: none; white-space: pre-line; overflow-wrap: anywhere; color: var(--poi-dim); text-transform: uppercase; }
+#poiStatus { display: none !important; }
+#poiList { right: 24px; bottom: 51px; width: min(250px, calc(100vw - 48px)); pointer-events: none; }
+#poiList :is(summary,button,a[href],input,select,[role=button]),#poiLegend :is(button,a[href],input,select,[role=button]) { pointer-events: auto; }
+#poiList summary { cursor: pointer; text-transform: uppercase; letter-spacing: .12em; }
+#poiList summary::marker { color: var(--poi-amber); }
+#poiEntries { display: grid; max-height: min(35vh, 280px); overflow: auto; gap: 2px; scrollbar-width: thin; scrollbar-color: var(--poi-dim) transparent; }
+#poiEntries:not(:empty) { margin-top: 8px; border-top: 1px solid rgba(255,255,255,.2); padding-top: 6px; }
+#poiEntries button {
+  font: inherit; color: var(--poi-ink); background: transparent; border: 1px solid transparent; border-radius: 0; cursor: pointer;
+  text-align: left; padding: 4px 6px;
+}
+#poiEntries button:hover, #poiEntries button:focus-visible { border-color: var(--poi-line); color: var(--poi-amber); outline: none; }
+#poiCanvas[hidden], #poiStatus[hidden], #poiList[hidden], #poiLegend[hidden] { display: none; }
+.clean #poiStatus { visibility: hidden; }
+@media (max-width: 660px) {
+  #poiStatus { left: 12px; right: 12px; bottom: 82px; }
+  #poiList { right: 12px; bottom: 38px; }
+}
+
+#poiLegend { left: 24px; bottom: 88px; display: flex; flex-wrap: wrap; gap: 3px 12px; max-width: min(460px, calc(100vw - 48px)); pointer-events: none; color: var(--poi-dim); text-transform: uppercase; }
+#poiLegend span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+#poiLegend canvas { width: 16px; height: 16px; }
+.clean #poiLegend { bottom: 51px; }
+@media (max-width: 660px) {
+  #poiLegend { left: 12px; bottom: 125px; max-width: calc(100vw - 24px); }
+  .clean #poiLegend { bottom: 82px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #poiLegend { transition: border-color .2s; }
+}
+
+/* v1.4.0: the top-left preset no longer reserves the former left header space. */
+#tourHud[data-pos=topleft] { top: calc(24px + var(--safe-t, 0px)); }
+/* Fixed intrinsic width keeps XY writes from changing wrapping and retriggering ResizeObserver. */
+#tourHud[data-pos=custom] {
+  left: var(--hud-custom-x, calc(32px + var(--safe-l, 0px)));
+  top: var(--hud-custom-y, calc(24px + var(--safe-t, 0px)));
+  right: auto; bottom: auto; width: max-content; transform: none;
+}
+#tourHud[data-clock=false] .hud-clock { display: none; }
+@media (max-width: 760px) {
+  #tourHud[data-pos=custom] {
+    left: var(--hud-custom-x, calc(14px + var(--safe-l, 0px)));
+    top: var(--hud-custom-y, calc(14px + var(--safe-t, 0px)));
+  }
+}
