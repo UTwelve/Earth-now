@@ -1,6 +1,6 @@
 # Earth Now · 地球遥测
 
-[Open the globe / 打开三维地球](https://utwelve.github.io/earth-now/)
+[Open the globe / 打开三维地球](https://utwelve.github.io/Earth-now/)
 
 An interactive WebGL 2 globe by UTwelve. Drag to rotate, scroll to zoom and double-click to focus. Open Settings for seasonal maps, forecast clouds, wind, lighting, time, aurora, satellites and observation layers. Language and preferences are stored in this browser.
 
