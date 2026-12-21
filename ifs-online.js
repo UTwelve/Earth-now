@@ -52,7 +52,7 @@
       const text=await response.text();
       if(text.length>500000)throw localError(Error,'IFS 索引过大','IFS index too large');
       // All five ranges must exist in one index before any field download starts.
-      return {...candidate,ranges:cloudRanges(text,candidate),published:response.headers.get('Last-Modified')};
+      return {...candidate,ranges:cloudRanges(text,candidate),index:text,published:response.headers.get('Last-Modified')};
     }
     if(failed)throw failed;
     return null;
@@ -68,6 +68,10 @@
     }
     const data=await response.arrayBuffer();
     if(data.byteLength!==range.length)throw localError(Error,`IFS ${range.param} 字段长度不符`,`IFS ${range.param} field length mismatch`);
+    return data;
+  }
+
+  async function decodeField(candidate,range,data){
     const decoded=await root.EarthIfsDecode.decode(data);
     if(decoded.param!==range.param||decoded.units!==units[range.param]||Date.parse(decoded.runUTC)!==candidate.run||decoded.forecastHours!==candidate.forecastHours||Date.parse(decoded.validUTC)!==candidate.valid)
       throw localError(Error,`IFS ${range.param} 字段身份、单位或时次不符`,`IFS ${range.param} identity, units or time mismatch`);
@@ -125,10 +129,35 @@
     const candidate=await discover(now,current,signal);
     if(!candidate)return null;
     const pointCount=grid.width*grid.height,pixels=new Uint8Array(pointCount*4),water=new Float32Array(pointCount*2);
-    // Staged locally: no partial frame escapes if any of the five fields fails identity/time/grid/range validation.
-    for(let channel=0;channel<fields.length;channel++){
-      const decoded=await download(candidate,candidate.ranges[channel],signal);signal?.throwIfAborted();
-      if(channel<3)writeLayer(pixels,channel,decoded);else writeWater(water,channel-3,decoded);
+    // Keep just one complete compressed GRIB bundle. Always check the live index first.
+    const cacheKey=source+'earth-now-ifs-v1', total=candidate.ranges.reduce((n,r)=>n+r.length,0);
+    let cache,cached,tag;
+    try{
+      cache=await root.caches.open('earth-now-ifs-v1');
+      const signature=new TextEncoder().encode(candidate.url+'|'+candidate.published+'|'+candidate.index);
+      tag=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',signature))).join('-');
+      const entry=await cache.match(cacheKey);
+      if(entry?.headers.get('x-ifs-index')===tag){
+        const bytes=await entry.arrayBuffer();if(bytes.byteLength===total)cached=bytes;
+      }
+    }catch{cache=null;} // Quota and storage policies cannot disable online forecasts.
+    const chunks=[];
+    async function collect(bundle){
+      let offset=0;
+      for(let channel=0;channel<fields.length;channel++){
+        signal?.throwIfAborted();
+        const range=candidate.ranges[channel];
+        const data=bundle?bundle.slice(offset,offset+range.length):await download(candidate,range,signal);
+        if(!bundle&&cache)chunks.push(data);
+        const decoded=await decodeField(candidate,range,data);signal?.throwIfAborted();
+        if(channel<3)writeLayer(pixels,channel,decoded);else writeWater(water,channel-3,decoded);
+        offset+=range.length;
+      }
+    }
+    if(cached){try{await collect(cached);}catch{signal?.throwIfAborted();cached=null;}}
+    if(!cached){
+      await collect(null);
+      if(cache)try{await cache.put(cacheKey,new Response(new Blob(chunks),{headers:{'x-ifs-index':tag}}));}catch{}
     }
     signal?.throwIfAborted();
     return {pixels,water,metadata:{model:'ECMWF IFS',kind:'model forecast',mode:'online',grid,...grid,online:true,
@@ -136,7 +165,7 @@
       waterConversion:'Raw GRIB kg m^-2 retained as Float32; no display normalization or 8-bit quantization; longitude wrapped to west=-180, north-first rows.',
       coverageConversion:'lcc/mcc/hcc fractional cover clamped only for ±0.001 roundoff and rounded to uint8 RGB; alpha unchanged.',
       runUTC:new Date(candidate.run).toISOString(),validUTC:new Date(candidate.valid).toISOString(),forecastHours:candidate.forecastHours,
-      fetchedUTC:new Date().toISOString(),publishedUTC:candidate.published,sourceURL:candidate.url+'.index',downloadBytes:candidate.ranges.reduce((n,range)=>n+range.length,0)}};
+      fetchedUTC:new Date().toISOString(),publishedUTC:candidate.published,sourceURL:candidate.url+'.index',reusedForecast:!!cached,downloadBytes:cached?0:total}};
   }
 
   root.EarthIfsOnline=Object.freeze({refresh,candidates,cloudRanges,writeLayer,writeWater,fields,units,grid,workerSource:`(${installIfsOnline.toString()})(globalThis);`});

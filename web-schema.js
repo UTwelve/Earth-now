@@ -2448,7 +2448,7 @@ window.webSchema=[
      "云预报更新周期",
      "Cloud forecast refresh interval"
     ],
-    "value": "off",
+    "value": "startup",
     "options": [
      {
       "label": [
@@ -2494,8 +2494,8 @@ window.webSchema=[
      }
     ],
     "hint": [
-     "默认使用带日期的轻量样本。开启自动更新或点击刷新会下载完整在线预报。",
-     "A dated sample is used by default. Auto-update or Refresh downloads a full online forecast."
+     "先显示轻量云图，启动后自动检查一次。新预报会在后台下载；选“从不”可关闭自动检查。",
+     "Start with a lightweight snapshot, then check once in the background. New forecasts use extra data. Choose Never to opt out."
     ],
     "previousDefault": "3"
    },

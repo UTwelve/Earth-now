@@ -13,7 +13,8 @@
   const formats = Object.fromEntries(['zh-CN','en'].map(lang => [lang,new Intl.DateTimeFormat(lang, {month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})]));
   let pendingFrame = null, installed = null, sampleLoad = null, workerJob = null, timer = null, autoHolds = 0;
   let explicitUpdateInterval = updateIntervals.has(initialSettings.ifsUpdateInterval);
-  let updateInterval = explicitUpdateInterval ? initialSettings.ifsUpdateInterval : 'off';
+  let updateInterval = explicitUpdateInterval ? initialSettings.ifsUpdateInterval : 'startup';
+  let startupReady=false, checkCount=0;
   let startupCheckStarted = false, paused = false, error = '', checkedAt = 0, lastCheckResult = 'pending';
 
   function dateText(value) {
@@ -22,7 +23,7 @@
   }
 
   function automaticDueAt() {
-    if (updateInterval === 'off') return null;
+    if (!startupReady || updateInterval === 'off') return null;
     if (updateInterval === 'startup') return startupCheckStarted ? null : 0;
     return checkedAt ? checkedAt + Number(updateInterval) * hour : 0;
   }
@@ -37,7 +38,7 @@
     const nextCheckAt = dueAt === null ? null : Math.max(dueAt, Date.now());
     window.earthDiagnostics.forecast = {
       ...metadata, selectedSource:lab.state.forecastSource,selectedFields:lab.state.forecastSource==='layers'?['lcc','mcc','hcc']:[lab.state.forecastSource],sourceUnits:lab.state.forecastSource==='layers'?'1':'kg m-2', active:active && !!installed, loading:active && (!!workerJob || !installed), error, stale,
-      autoUpdate:updateInterval !== 'off', updateInterval, startupCheckStarted,
+      autoUpdate:updateInterval !== 'off', updateInterval, startupCheckStarted, checkCount,
       checkedAt, lastCheckResult, nextCheckAt, pendingBytes:pendingFrame?.pixels.length || 0
     };
     document.body.classList.toggle('ifs-mode', active);
@@ -156,6 +157,8 @@
     if (!workerJob) return;
     const job = workerJob;
     workerJob = null;
+    // A visibility interruption is not a completed startup check.
+    if(!checkedAt)startupCheckStarted=false;
     lastCheckResult = 'interrupted';
     job.controller.abort();
   }
@@ -202,7 +205,7 @@
     const current = currentMetadata ? {run:Date.parse(currentMetadata.runUTC),valid:Date.parse(currentMetadata.validUTC)} : null;
     const job = {controller:new AbortController(), manual};
     workerJob = job;
-    if (updateInterval !== 'off') startupCheckStarted = true;
+    startupCheckStarted=true;checkCount++;
     job.promise = (async () => {
       let frame;
       try {
@@ -216,11 +219,16 @@
         pendingFrame = frame;
         const committed = commit();
         lastCheckResult = committed ? 'updated' : 'staged';
+        if(committed&&!job.manual){
+          const stamp=dateText(frame.metadata.validUTC);
+          window.EarthEventFeed?.push(`云图已更新 · 有效 ${stamp}`,`Clouds updated · Valid ${stamp}`);
+        }
         return committed;
       } catch (failure) {
         if (workerJob !== job) return false;
         lastCheckResult = 'failed';
         error = String(failure?.message || failure);
+        if(!job.manual)window.EarthEventFeed?.push('在线预报更新失败，保留现有云图','Forecast update failed. Keeping the current clouds.');
         if (frame && pendingFrame === frame) pendingFrame = null;
         return false;
       } finally {
@@ -365,6 +373,12 @@
     schedule();
   });
   window.earthForecastReady=load();
+  // Let the lightweight globe paint first. Never let a hung fallback prevent the online check.
+  window.earthReady.then(()=>{
+    Promise.race([sampleLoad.catch(()=>{}),new Promise(resolve=>setTimeout(resolve,5000))]).then(()=>{
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{startupReady=true;schedule();}));
+    });
+  }).catch(()=>{});
   window.earthForecastReady.catch(failure=>{error=String(failure.message||failure);schedule();$('status').textContent=t('云样本未能载入，点击刷新','Cloud sample unavailable · Refresh');});
   updateDisplay();
 })();

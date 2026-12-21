@@ -30,7 +30,9 @@
   if(!saved.webDefaults2)for(const v of items){
     if(Object.hasOwn(v,'previousDefault')&&saved[v.key]===v.previousDefault)delete saved[v.key];
   }
-  store.webDefaults2=true;
+  // v2 saved the old disabled default along with every unrelated setting.
+  if(!saved.webDefaults3&&saved.webDefaults2&&saved.refreshClouds==='off')delete saved.refreshClouds;
+  store.webDefaults2=true;store.webDefaults3=true;
   for(const v of items)store[v.key]=valid(v,saved[v.key])?saved[v.key]:v.value;
   store.language=saved.language==='en'||saved.language!=='zh'&&!navigator.language.startsWith('zh')?'en':'zh';
   // Load data scripts only when a feature actually needs its bundled sample.
