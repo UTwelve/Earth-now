@@ -92,6 +92,8 @@
       source.state = rows ? '' : source.live ? 'cache' : 'bundle';
       source.due = Date.now()+1800000;
     }
+    if(!source.live&&!root.EarthObservationData)await root.loadEarthScript('observations-data.js');
+    signal?.throwIfAborted();
     const rows = source.live || root.EarthObservationData?.[key];
     if (!rows?.length) throw new Error('Observations unavailable');
     const rad = Math.PI/180, sin = Math.sin(center.lat*rad), cos = Math.cos(center.lat*rad);

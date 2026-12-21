@@ -9,3 +9,5 @@ Earth Now / 地球遥测 — 海葵十二 UTwelve. Educational, non-commercial v
 - [Infrastructure data and permissions](infra-licenses.txt): OpenFlights routes (ODbL 1.0 / DbCL), WRI Global Power Plant Database (CC BY 4.0), TeleGeography via Steve Song, Open Undersea Cable Map 2022 archive (CC BY-NC-SA 3.0, non-commercial, attribution and share alike). Historical schematics, not live routes or exact cable locations.
 - [Astronomy Engine](assets/astronomy-LICENSE.txt) and [satellite.js](space-satellite-LICENSE.md) — MIT. Yale Bright Star Catalog, Hoffleit & Warren 1991. Line icons: [IconMind](https://iconmind.dev), MIT.
 - [Detailed source metadata](assets/credits.json).
+
+- Local time zone lookup: [@photostructure/tz-lookup 11.8.0](https://www.npmjs.com/package/@photostructure/tz-lookup), [CC0-1.0](assets/tz-LICENSE.txt). Location-to-zone estimates can be imprecise near borders.

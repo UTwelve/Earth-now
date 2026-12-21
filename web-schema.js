@@ -34,7 +34,7 @@ window.webSchema=[
      "整体渲染质量",
      "Overall rendering quality"
     ],
-    "value": "low",
+    "value": "high",
     "options": [
      {
       "label": [
@@ -57,7 +57,8 @@ window.webSchema=[
       ],
       "value": "high"
      }
-    ]
+    ],
+    "previousDefault": "low"
    },
    {
     "key": "fpsLimit",
@@ -142,7 +143,7 @@ window.webSchema=[
      "四季地表底图分辨率",
      "Seasonal surface base resolution"
     ],
-    "value": "4096",
+    "value": "2048",
     "options": [
      {
       "label": [
@@ -165,7 +166,12 @@ window.webSchema=[
       ],
       "value": "8192"
      }
-    ]
+    ],
+    "hint": [
+     "默认 2K 节省流量。地形细节在下次加载时跟随该档位。",
+     "2K saves data. Terrain detail follows this setting on reload."
+    ],
+    "previousDefault": "4096"
    },
    {
     "key": "textureQualityNight",
@@ -174,7 +180,7 @@ window.webSchema=[
      "全球夜光底图分辨率",
      "Global night-light base resolution"
     ],
-    "value": "4096",
+    "value": "2048",
     "options": [
      {
       "label": [
@@ -197,7 +203,12 @@ window.webSchema=[
       ],
       "value": "8192"
      }
-    ]
+    ],
+    "hint": [
+     "4K 和 8K 会额外下载夜光扩散纹理。",
+     "4K and 8K download additional night scattering textures."
+    ],
+    "previousDefault": "4096"
    },
    {
     "key": "themeColor",
@@ -255,6 +266,19 @@ window.webSchema=[
       ],
       "value": "tciw"
      }
+    ]
+   },
+   {
+    "type": "bool",
+    "key": "fullCloudSample",
+    "label": [
+     "高清备用云图 · 0.1°",
+     "HD fallback clouds · 0.1°"
+    ],
+    "value": false,
+    "hint": [
+     "按需下载约 27 MB，非实时。在线预报优先。",
+     "Optional ~27 MB snapshot. Live forecasts take priority."
     ]
    },
    {
@@ -343,11 +367,12 @@ window.webSchema=[
      "云底高度（km）",
      "Cloud base (km)"
     ],
-    "value": 1.2,
+    "value": 20,
     "min": 0.05,
     "max": 480,
     "step": 0.05,
-    "condition": "realScale.value == true"
+    "condition": "realScale.value == true",
+    "previousDefault": 1.2
    },
    {
     "key": "cloudThickness",
@@ -356,11 +381,12 @@ window.webSchema=[
      "云层厚度倍率",
      "Cloud thickness ×"
     ],
-    "value": 12,
+    "value": 20,
     "min": 0.25,
     "max": 40,
     "step": 0.05,
-    "condition": "realScale.value == true"
+    "condition": "realScale.value == true",
+    "previousDefault": 12
    },
    {
     "key": "cloudTotalMin",
@@ -489,7 +515,7 @@ window.webSchema=[
      "全球风场 · 10 米风",
      "Global wind · 10 m"
     ],
-    "value": "off",
+    "value": "flow",
     "options": [
      {
       "label": [
@@ -523,7 +549,8 @@ window.webSchema=[
     "hint": [
      "近地风驱动粒子或云纹，不代表实测高空云速。",
      "Surface wind animates particles or clouds, not measured cloud motion."
-    ]
+    ],
+    "previousDefault": "off"
    },
    {
     "key": "cloudFlowSpeed",
@@ -633,8 +660,8 @@ window.webSchema=[
     ],
     "value": true,
     "hint": [
-     "授权后启动时定位；首次请点定位图标。定位失败时使用下方手动坐标。",
-     "After permission is granted, start at your location. Use Locate for the first request. The coordinates below serve as fallback."
+     "授权后按位置设置视角和当地时钟。首次请点定位图标；时区在本机估算。",
+     "Use the location icon to grant access. The local time zone is estimated on this device."
     ]
    },
    {
@@ -813,11 +840,12 @@ window.webSchema=[
      "城市夜光强度",
      "City night-light intensity"
     ],
-    "value": 1.6,
+    "value": 40,
     "min": 0,
     "max": 100,
     "step": 0.05,
-    "condition": "(physicalLighting.value == false || realScale.value == true)"
+    "condition": "(physicalLighting.value == false || realScale.value == true)",
+    "previousDefault": 1.6
    },
    {
     "key": "cloudUnderlight",
@@ -826,11 +854,12 @@ window.webSchema=[
      "云底夜光照明强度",
      "Night-light cloud underlighting strength"
     ],
-    "value": 2.6,
+    "value": 10,
     "min": 0,
     "max": 10,
     "step": 0.05,
-    "condition": "(physicalLighting.value == false || realScale.value == true)"
+    "condition": "(physicalLighting.value == false || realScale.value == true)",
+    "previousDefault": 2.6
    },
    {
     "key": "nightScatter",
@@ -839,11 +868,12 @@ window.webSchema=[
      "云下夜光扩散范围",
      "Night-light diffusion beneath clouds"
     ],
-    "value": 1,
+    "value": 2.5,
     "min": 0.25,
     "max": 2.5,
     "step": 0.05,
-    "condition": "(physicalLighting.value == false || realScale.value == true)"
+    "condition": "(physicalLighting.value == false || realScale.value == true)",
+    "previousDefault": 1
    },
    {
     "key": "starBrightness",
@@ -1508,10 +1538,11 @@ window.webSchema=[
      "海面粗糙度",
      "Ocean roughness"
     ],
-    "value": 0.27,
+    "value": 0.42,
     "min": 0.12,
     "max": 0.65,
-    "step": 0.01
+    "step": 0.01,
+    "previousDefault": 0.27
    }
   ]
  },
@@ -1585,8 +1616,9 @@ window.webSchema=[
      "镜头运动模糊",
      "Camera motion blur"
     ],
-    "value": false,
-    "condition": "physicalLighting.value == false || realScale.value == true"
+    "value": true,
+    "condition": "physicalLighting.value == false || realScale.value == true",
+    "previousDefault": false
    },
    {
     "key": "motionBlurStrength",
@@ -1737,8 +1769,8 @@ window.webSchema=[
     "value": "",
     "condition": "(hudCustomPosition.value == true || hudPosition.value != 'off')",
     "hint": [
-     "留空跟随设备时区；例如 Asia/Shanghai。",
-     "Leave blank to follow your device, or enter an IANA time zone."
+     "留空跟随授权定位，未授权时跟随设备。也可以手动填写 IANA 时区。",
+     "Leave blank for location time, or device time without permission. An IANA time zone overrides both."
     ]
    },
    {
@@ -1891,11 +1923,12 @@ window.webSchema=[
      "启用兴趣点",
      "Enable POIs"
     ],
-    "value": false,
+    "value": true,
     "hint": [
      "开启后可选择城市、空间站、卫星和其他图层。",
      "Enable to choose cities, space stations, satellites and other layers."
-    ]
+    ],
+    "previousDefault": false
    },
    {
     "key": "poiAutoTour",
@@ -1904,8 +1937,9 @@ window.webSchema=[
      "启动后自动巡航",
      "Auto-start tour"
     ],
-    "value": false,
-    "condition": "poiEnabled.value == true"
+    "value": true,
+    "condition": "poiEnabled.value == true",
+    "previousDefault": false
    },
    {
     "key": "poiTourSpeed",
@@ -1940,8 +1974,9 @@ window.webSchema=[
      "显示兴趣点图例",
      "Show POI legend"
     ],
-    "value": false,
-    "condition": "poiEnabled.value == true"
+    "value": true,
+    "condition": "poiEnabled.value == true",
+    "previousDefault": false
    }
   ]
  },
@@ -1958,8 +1993,9 @@ window.webSchema=[
      "城市与天气",
      "Cities & weather"
     ],
-    "value": false,
-    "condition": "poiEnabled.value == true"
+    "value": true,
+    "condition": "poiEnabled.value == true",
+    "previousDefault": false
    },
    {
     "key": "cityLabels",
@@ -2043,8 +2079,9 @@ window.webSchema=[
      "地震",
      "Earthquakes"
     ],
-    "value": false,
-    "condition": "poiEnabled.value == true"
+    "value": true,
+    "condition": "poiEnabled.value == true",
+    "previousDefault": false
    },
    {
     "key": "quakeSize",
@@ -2142,8 +2179,9 @@ window.webSchema=[
      "风暴",
      "Storms"
     ],
-    "value": false,
-    "condition": "poiEnabled.value == true"
+    "value": true,
+    "condition": "poiEnabled.value == true",
+    "previousDefault": false
    },
    {
     "key": "stormSize",
@@ -2175,8 +2213,9 @@ window.webSchema=[
      "火点",
      "Fires"
     ],
-    "value": false,
-    "condition": "poiEnabled.value == true"
+    "value": true,
+    "condition": "poiEnabled.value == true",
+    "previousDefault": false
    },
    {
     "key": "fireSize",
@@ -2236,8 +2275,9 @@ window.webSchema=[
      "空间站",
      "Space stations"
     ],
-    "value": false,
-    "condition": "poiEnabled.value == true"
+    "value": true,
+    "condition": "poiEnabled.value == true",
+    "previousDefault": false
    },
    {
     "key": "stationWindowView",
@@ -2408,7 +2448,7 @@ window.webSchema=[
      "云预报更新周期",
      "Cloud forecast refresh interval"
     ],
-    "value": "3",
+    "value": "off",
     "options": [
      {
       "label": [
@@ -2452,7 +2492,12 @@ window.webSchema=[
       ],
       "value": "off"
      }
-    ]
+    ],
+    "hint": [
+     "默认使用带日期的轻量样本。开启自动更新或点击刷新会下载完整在线预报。",
+     "A dated sample is used by default. Auto-update or Refresh downloads a full online forecast."
+    ],
+    "previousDefault": "3"
    },
    {
     "key": "refreshWeather",

@@ -35,7 +35,7 @@
   const id=++sequence;discard();lastError=null;
   const promise=Promise.resolve().then(async()=>{try{
    const want=tier(),src='assets/surface/'+next+'-'+want+'.jpg';
-   const image=await earthLab.decodeLocalTexture(src);if(id!==sequence){earthLab.releaseLocalTexture(image);return;}
+   const image=await earthLab.decodeLocalTexture(src).finally(window.earthDownload('day'));if(id!==sequence){earthLab.releaseLocalTexture(image);return;}
    staged={image,key:next,id,tier:want};commit();display();
   }catch(e){if(id!==sequence)return;lastError=String(e);discard();display();throw e;}
   finally{if(pending?.id===id)pending=null;}});

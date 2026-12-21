@@ -379,7 +379,8 @@
     layer.queryCenter = layer.regional ? center : null;
     layer.lastAttempt = Date.now();
     // Each lookup can use two geocoders and a time-zone query before weather loads.
-    const timeout = setTimeout(() => controller.abort('timeout'),12000 + Math.min(citySlotCount,pendingGeocodes)*21000);
+    const timeout = setTimeout(() => controller.abort('timeout'),(layer.id==='fires'?45000:12000) + Math.min(citySlotCount,pendingGeocodes)*21000);
+    const downloaded=layer.network?root.earthDownload(layer.id):null;
     layer.task = Promise.resolve().then(async () => {
       try {
         controller.signal.throwIfAborted();
@@ -418,7 +419,7 @@
         layer.error = true;
         return {status:'failed',error:controller.signal.reason === 'timeout' ? 'Request timed out' : String(error?.message || error)};
       } finally {
-        clearTimeout(timeout);
+        downloaded?.();clearTimeout(timeout);
         layer.task = null;
         if (layer.controller === controller) {
           layer.controller = null;

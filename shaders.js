@@ -132,7 +132,7 @@ float cloudMap(vec3 p){
  }
  return signal+history*(1.-coverage);
 }
-vec2 forecastUV(vec2 g){return vec2(fract(g.x+.5/3600.),((1.-g.y)*1800.+.5)/1801.);}
+vec2 forecastUV(vec2 g){vec2 size=vec2(textureSize(uForecastClouds,0));return vec2(fract(g.x+.5/size.x),((1.-g.y)*(size.y-1.)+.5)/size.y);}
 // Two staggered, smoothly reset traces. Wind drives displacement, not forecast time.
 vec3 flowSample(vec2 g){
  vec2 velocity=(envField(g).rg*255.-128.)*.5;

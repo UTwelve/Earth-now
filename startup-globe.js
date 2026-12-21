@@ -98,7 +98,7 @@
     setTimeout(() => { done = true; cancelAnimationFrame(raf); }, 1800);
   }
   raf = requestAnimationFrame(draw);
-  const wait = () => root.earthReady ? root.earthReady.then(finish, () => {}) : setTimeout(wait, 50);
+  const wait = () => root.earthSurfaceReady ? root.earthSurfaceReady.then(finish, () => {}) : setTimeout(wait, 50);
   wait();
   root.EarthStartupGlobe = {get active() { return !done; }, finish};
 })(typeof window === 'object' ? window : globalThis);

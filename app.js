@@ -4,7 +4,7 @@
 const $ = id => document.getElementById(id);
 const {t:tr,locale,set:setLanguage,localError,errorText}=window.earthI18n;
 const earthRadiusKm=6371, defaultCameraAltitudeKm=45000, defaultCameraDistance=1+defaultCameraAltitudeKm/earthRadiusKm, defaultFovDeg=17.61;
-const state = { sun:-38,city:1.6,uplight:2.6,scatter:1,density:.08,densityLiquid:.08,densityIce:.08,lowCloudDensity:1,midCloudDensity:1,highCloudDensity:1,lowCloudFloor:0,midCloudFloor:0,highCloudFloor:0,cloudTotalMin:0,cloudTotalMax:1,exposure:1.22,exposureDay:1.22,exposureNight:1.22,sunLens:.8,rotate:true,rotationSpeed:1,realSun:true,moonVisible:true,eclipseShadow:true,viewMode:'earth',quality:'low',perfDisplay:'off',renderScale:0,cloudSteps:0,atmosphereSteps:0,cloudSunSteps:0,artisticVisuals:true,physicalScale:false,physicalLighting:false,cloudShadowCacheEnabled:true,exposureCompensation:0,exposureAdaptation:1.5,exposureDayEV:-13,exposureNightEV:-6,airglowEnabled:true,airglowHeightKm:95,airglowThicknessKm:10,airglowIntensity:1,airglowAmberMix:.1876,airglowAmberGain:1,airglowGreenGain:1,airglowRedGain:1,airglowLimbFocus:.85,milkyWayBrightness:1,...window.EarthLightControls.defaults,exposurePreset:'balanced',moonlightEnabled:false,darkSideFill:0,motionBlurEnabled:true,spaceSatellites:false,auroraReal:false,windMode:'off',cloudFlowSpeed:1,cloudFlowAmplitude:1,aerosolEnabled:false,auroraEnabled:true,auroraAudioReactive:true,auroraStrength:1,auroraHeight:1,auroraAudioBright:1,auroraAudioLift:1,auroraGreen:1,auroraRed:1,auroraViolet:1,auroraRays:1,auroraWidth:1,auroraNight:1,auroraBurst:1,auroraCloudGlow:1,motionBlurStrength:.65,auroraQuality:'low',auroraCloudLight:true,audioSensitivity:1,bloomEnabled:false,bloomStrength:.6,bloomRadius:12,caEnabled:false,caStrength:2,uiBloomEnabled:false,uiBloomStrength:.8,uiBloomRadius:4,uiCaEnabled:false,uiCaStrength:1,uiAdditive:false,webcamPost:false,yaw:(140.7-90)*Math.PI/180,pitch:0,zoom:defaultCameraDistance,moonZoom:3.35,cameraFovDeg:defaultFovDeg,camTilt:0,camFocus:0,camHeading:0,camRoll:0,stationWindowBlend:0,systemYaw:0,systemPitch:0,hdr:false,hdrPeakNits:600,starBrightness:1,clean:false,liveCloud:true,historicalFill:false,cloudAtmosShadow:true,normalStrength:1,parallax:1,debug:0,cloudBaseKm:1.2,cloudHeight:12,atmosphereThickness:45,cloudRefinement:.65,cloudJitter:0,oceanRoughness:.27,materialModel:'ggx',volumeResolution:'1',cloudMode:'ifs',forecastSource:'layers',forecastLayer:'all',textureQualitySeason:'4096',surfaceDetail:false,textureQualityNight:'4096',poiEnabled:true,lightningEnabled:false,lightningGain:1,lightningRadius:150 };
+const state = { sun:-38,city:40,uplight:10,scatter:2.5,density:.08,densityLiquid:.08,densityIce:.08,lowCloudDensity:1,midCloudDensity:1,highCloudDensity:1,lowCloudFloor:0,midCloudFloor:0,highCloudFloor:0,cloudTotalMin:0,cloudTotalMax:1,exposure:1.22,exposureDay:1.22,exposureNight:1.22,sunLens:.8,rotate:true,rotationSpeed:1,realSun:true,moonVisible:true,eclipseShadow:true,viewMode:'earth',quality:'high',perfDisplay:'off',renderScale:0,cloudSteps:0,atmosphereSteps:0,cloudSunSteps:0,artisticVisuals:true,physicalScale:false,physicalLighting:false,cloudShadowCacheEnabled:true,exposureCompensation:0,exposureAdaptation:1.5,exposureDayEV:-13,exposureNightEV:-6,airglowEnabled:true,airglowHeightKm:95,airglowThicknessKm:10,airglowIntensity:1,airglowAmberMix:.1876,airglowAmberGain:1,airglowGreenGain:1,airglowRedGain:1,airglowLimbFocus:.85,milkyWayBrightness:1,...window.EarthLightControls.defaults,exposurePreset:'balanced',moonlightEnabled:false,darkSideFill:0,motionBlurEnabled:true,spaceSatellites:false,auroraReal:false,windMode:'off',cloudFlowSpeed:1,cloudFlowAmplitude:1,aerosolEnabled:false,auroraEnabled:true,auroraAudioReactive:true,auroraStrength:1,auroraHeight:1,auroraAudioBright:1,auroraAudioLift:1,auroraGreen:1,auroraRed:1,auroraViolet:1,auroraRays:1,auroraWidth:1,auroraNight:1,auroraBurst:1,auroraCloudGlow:1,motionBlurStrength:.65,auroraQuality:'low',auroraCloudLight:true,audioSensitivity:1,bloomEnabled:false,bloomStrength:.6,bloomRadius:12,caEnabled:false,caStrength:2,uiBloomEnabled:false,uiBloomStrength:.8,uiBloomRadius:4,uiCaEnabled:false,uiCaStrength:1,uiAdditive:false,webcamPost:false,yaw:(140.7-90)*Math.PI/180,pitch:0,zoom:defaultCameraDistance,moonZoom:3.35,cameraFovDeg:defaultFovDeg,camTilt:0,camFocus:0,camHeading:0,camRoll:0,stationWindowBlend:0,systemYaw:0,systemPitch:0,hdr:false,hdrPeakNits:600,starBrightness:1,clean:false,liveCloud:true,historicalFill:false,cloudAtmosShadow:true,normalStrength:1,parallax:1,debug:0,cloudBaseKm:20,cloudHeight:20,atmosphereThickness:45,cloudRefinement:.65,cloudJitter:0,oceanRoughness:.42,materialModel:'ggx',volumeResolution:'1',cloudMode:'ifs',forecastSource:'layers',forecastLayer:'all',textureQualitySeason:'2048',surfaceDetail:false,textureQualityNight:'2048',poiEnabled:true,lightningEnabled:false,lightningGain:1,lightningRadius:150 };
 const modeStorageKey='earth-cloud-mode-v038',forecastLayers=['all','low','mid','high'];
 try{const saved=JSON.parse(window.earthPreferenceStorage()?.getItem(modeStorageKey));if(saved&&typeof saved==='object'){if(['ifs','satellite'].includes(saved.cloudMode))state.cloudMode=saved.cloudMode;if(forecastLayers.includes(saved.forecastLayer))state.forecastLayer=saved.forecastLayer;if(window.EarthCloudSources.sources.includes(saved.forecastSource))state.forecastSource=saved.forecastSource;}}catch{}
 function effectiveForecastDensity(state){
@@ -348,7 +348,7 @@ function prepareTextureImage(key,image){
  if(key==='moon'||key==='milkyway'){const max=gl.getParameter(gl.MAX_TEXTURE_SIZE),w=image.naturalWidth||image.width,h=image.naturalHeight||image.height;if(w<=max&&h<=max)return image;const k=Math.min(max/w,max/h),c=document.createElement('canvas');c.width=Math.max(1,Math.floor(w*k));c.height=Math.max(1,Math.floor(h*k));c.getContext('2d').drawImage(image,0,0,c.width,c.height);return c;}
  if(!['day','night','season'].includes(key))return image;/* v0.3.0：只作用于四季与夜光；源已按档提供，尺寸一致时直接使用 */const quality=key==='night'?state.textureQualityNight:state.textureQualitySeason;const target=Math.max(2048,Math.min(8192,Number(quality)||4096));const w=image.naturalWidth||image.width,h=image.naturalHeight||image.height;if(w===target&&h===target/2)return image;const max=gl?.getParameter(gl.MAX_TEXTURE_SIZE)||target,tw=Math.min(target,max),th=Math.max(1,Math.floor(tw/2));const c=document.createElement('canvas');c.width=tw;c.height=th;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(image,0,0,tw,th);diagnostics.textureQuality=diagnostics.textureQuality||{};diagnostics.textureQuality[key]={requested:target,actual:[tw,th],source:[w,h],upscaled:target>w};return c;}
 async function decodeLocalTexture(src){
- const isFile=typeof src==='string'&&(/^(?:assets\/(?:clouds\.jpg|specular\.jpg|height\.png))$/.test(src)||/^assets\/surface\/(?:[a-z]+-(?:2048|4096|8192)\.jpg|moon\.jpg|milkyway\.webp)$/.test(src));
+ const isFile=typeof src==='string'&&(/^assets\/lite\/(?:clouds\.jpg|specular\.jpg|height\.png|moon\.jpg)$/.test(src)||/^(?:assets\/(?:clouds\.jpg|specular\.jpg|height\.png))$/.test(src)||/^assets\/surface\/(?:[a-z]+-(?:2048|4096|8192)\.jpg|moon\.jpg|milkyway\.webp)$/.test(src));
  if(typeof src!=='string'||(!isFile&&!/^data:image\/(?:jpeg|png);base64,/.test(src)))throw localError(Error,"本地纹理格式无效","Invalid local texture format");
  let expired=false,timer,image;
  const work=(async()=>{
@@ -370,13 +370,14 @@ async function decodeLocalTexture(src){
 function surfaceTexturePath(key){const q=key==='night'?state.textureQualityNight:state.textureQualitySeason;const tier=['2048','4096','8192'].includes(q)?q:'8192';return 'assets/surface/'+key+'-'+tier+'.jpg';}
 function initialSeasonKey(){let m=hostSeason;try{const s=window.earthPreferenceStorage?.()?.getItem('earth-season-v038');if(s)m=s;}catch{}if(['winter','spring','summer','autumn'].includes(m))return m;const d=window.earthAstronomy?.getTime?.()||new Date(),mo=d.getUTCMonth()+1;return mo===12||mo<3?'winter':mo<6?'spring':mo<9?'summer':'autumn';}
 function startTextureDecode(key){
- const stage=startupStage('textureDecode',{key});
+ const stage=startupStage('textureDecode',{key}),finishDownload=earthDownload(key);
  // 立刻为每个并行任务挂接拒绝处理，失败结果留给串行上传入口消费。
  return (async()=>{
   let src=key==='moon'?'assets/surface/moon.jpg':key==='milkyway'?'assets/surface/milkyway.webp':key==='night'?surfaceTexturePath('night'):window.EARTH_TEXTURES?.[key];
   if(key==='day'){/* v0.3.0：直接载入当前季节的质量档文件 */const season=initialSeasonKey();src=surfaceTexturePath(season);diagnostics.initialSeason=season;diagnostics.initialSeasonTier=state.textureQualitySeason;}if(!src){if(key==='specular')return {image:null,missing:true};throw localError(Error,'缺少本地纹理：'+key+'，请保持 assets 文件夹完整。','Missing local texture: '+key+'. Keep the assets folder intact.');}
+  if(state.textureQualitySeason==='2048'&&['moon','clouds','specular','height'].includes(key))src='assets/lite/'+src.split('/').pop();
   const image=await decodeLocalTexture(src);if(diagnostics.startup.resourcesReleased){releaseLocalTexture(image);throw localError(Error,"初始化已停止","Initialization stopped");}return {image};
- })().then(result=>{finishStartupStage(stage,result.missing?'optional-missing':'success');return result;},error=>{finishStartupStage(stage,'failed',error);return {error};});
+ })().then(result=>{finishStartupStage(stage,result.missing?'optional-missing':'success');return result;},error=>{finishStartupStage(stage,'failed',error);return {error};}).finally(finishDownload);
 }
 function shader(type,source){
  const s=gl.createShader(type);let success=false;
@@ -443,7 +444,7 @@ function buildPolarTexture(source,width,height,key){
 }
 function bindPolarTexture(key,texture){gl.activeTexture(gl.TEXTURE0+polarSlots[key]);gl.bindTexture(gl.TEXTURE_2D_ARRAY,texture);}
 async function reloadNightTexture(){
- if(viirsNight){await viirsNight.setTier(state.textureQualityNight);requestDraw();return true;}
+ if(viirsNight){await viirsNight.setTier(state.textureQualityNight).finally(earthDownload('viirs'));requestDraw();return true;}
  if(!gl||contextLost)return false;const image=await decodeLocalTexture(surfaceTexturePath('night'));
  try{if(hostPaused||document.hidden||contextLost)return false;const upload=prepareTextureImage('night',image);const active=gl.getParameter(gl.ACTIVE_TEXTURE),flip=gl.getParameter(gl.UNPACK_FLIP_Y_WEBGL);let next=null,cap=null,ok=false;
   try{gl.activeTexture(gl.TEXTURE1);const previous=gl.getParameter(gl.TEXTURE_BINDING_2D);next=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,next);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.SRGB8_ALPHA8,gl.RGBA,gl.UNSIGNED_BYTE,upload);
@@ -529,7 +530,7 @@ function ensureViirsNight(){
  if(viirsNight||!gl||contextLost||!window.EarthViirsNight)return;
  try{
   viirsNight=window.EarthViirsNight.create(gl,{manifest:window.EARTH_VIIRS_MANIFEST,assetRoot:'assets/viirs/',maxSlots:48,uploadsPerFrame:2,concurrent:2,requestDraw,onError:error=>{diagnostics.nightStreamingWarning=String(error.message||error);requestDraw();}});
-  viirsInit=viirsNight.init({tier:state.textureQualityNight}).then(ok=>{diagnostics.viirsNight=viirsNight?.diagnostics();if(ok)diagnostics.nightSource='EOG VIIRS VNL V2.2 annual 2025';requestDraw();}).catch(error=>{diagnostics.nightStreamingWarning=String(error.message||error);requestDraw();});
+  viirsInit=viirsNight.init({tier:state.textureQualityNight}).finally(earthDownload('viirs')).then(ok=>{diagnostics.viirsNight=viirsNight?.diagnostics();if(ok)diagnostics.nightSource='EOG VIIRS VNL V2.2 annual 2025';requestDraw();}).catch(error=>{diagnostics.nightStreamingWarning=String(error.message||error);requestDraw();});
  }catch(error){diagnostics.nightStreamingWarning=String(error.message||error);}
 }
 function updateSurfaceStream(camera,m){
@@ -555,9 +556,9 @@ function updateViirsNight(camera,m){
 }
 function updateNightBlur(){
  if(!window.EarthNightBlur||!diagnostics.ready||!diagnostics.viirsNight?.ready||hostPaused||document.hidden||isInteracting()||contextLost)return;
- if(!nightBlurStarted){
+ if(!nightBlurStarted&&state.textureQualityNight!=='2048'){
   nightBlurStarted=true;nightBlurController=new AbortController();nightBlur=EarthNightBlur.create(gl);
-  EarthNightBlur.load("assets/viirs/night-blur-data.js",nightBlurController.signal).then(pack=>{if(nightBlurController.signal.aborted||contextLost)return;nightBlurPending=pack;requestDraw();}).catch(error=>{diagnostics.nightBlurWarning=String(error.message||error);});
+  EarthNightBlur.load("assets/viirs/night-blur-data.js",nightBlurController.signal).finally(earthDownload('blur')).then(pack=>{if(nightBlurController.signal.aborted||contextLost)return;nightBlurPending=pack;requestDraw();}).catch(error=>{diagnostics.nightBlurWarning=String(error.message||error);});
  }
  if(nightBlurPending){const pack=nightBlurPending;nightBlurPending=null;nightBlur.install(pack);}
  diagnostics.nightBlur=nightBlur?.diagnostics();
@@ -993,7 +994,7 @@ function setForecastSource(source){
 }
 function flushForecastSource(){
  if(!forecastSourceDirty||!forecastRawPixels||!forecastRawWater)return;
- try{const next=createForecastTexture(forecastRawPixels,3600,1801),old=forecastTexture;forecastTexture=next;forecastRevision++;forecastActive=true;forecastSourceDirty=false;forecastTextureSource=state.forecastSource;if(old)gl.deleteTexture(old);diagnostics.forecastError=null;updateForecastSourceDiagnostics();window.earthForecast?.setRenderingError?.('');}
+ try{const next=createForecastTexture(forecastRawPixels,forecastGrid.width,forecastGrid.height),old=forecastTexture;forecastTexture=next;forecastRevision++;forecastActive=true;forecastSourceDirty=false;forecastTextureSource=state.forecastSource;if(old)gl.deleteTexture(old);diagnostics.forecastError=null;updateForecastSourceDiagnostics();window.earthForecast?.setRenderingError?.('');}
  catch(error){diagnostics.forecastError=String(error.message||error);state.forecastSource=forecastTextureSource;window.dispatchEvent(new Event('earth-source-restored'));forecastSourceDirty=false;forecastActive=!!forecastTexture;sync();saveCloudMode();window.earthForecast?.setRenderingError?.(diagnostics.forecastError);}
 }
 function setForecastLayer(layer){
@@ -1465,10 +1466,11 @@ const cloudAtlasAPI={
   next.set(key,{key,slot,rect:[...rect],metadata,coverageMinVis,coverageMaxVis,coverageMinIR,coverageMaxIR,stamp:cloudAtlas.stamp+1});updateCloudPages(next);cloudAtlas.stamp++;cloudAtlas.active=true;liveActive=true;diagnostics.cloudMetadata=metadata;draw();return true;
  }
 };
-const forecastGrid={width:3600,height:1801,west:-180,east:179.9,north:90,south:-90,dx:.1,dy:.1,rowOrder:'north-to-south'};
+const fullGrid={width:3600,height:1801,west:-180,east:179.9,north:90,south:-90,dx:.1,dy:.1,rowOrder:'north-to-south'};
+let forecastGrid=fullGrid;
 function updateForecastSourceDiagnostics(){
  const source=state.forecastSource,model=window.EarthCloudSources.models[source];
- diagnostics.forecastInput={...diagnostics.forecastInput,source,revision:forecastRevision,units:source==='layers'?'1':'kg m-2',model:model||null,extinction:source==='layers'?'tau=-ln(max(1-remappedCoverage,0.005)) per layer':'tau=raw kg/m² times sphere-equivalent mass extinction coefficient; global bounds remap transmittance in log space, then shared optical multiplier',encoding:source==='layers'?'RGBA16F RGB three-layer optical depth':'RGBA16F R=raw column mass times stated extinction coefficient; GB=0',geometry:source==='layers'?'Existing low/middle/high normalized profiles':window.EarthCloudSources.profile,availableSources:[...window.EarthCloudSources.sources]};
+ diagnostics.forecastInput={...diagnostics.forecastInput,grid:forecastGrid,source,revision:forecastRevision,units:source==='layers'?'1':'kg m-2',model:model||null,extinction:source==='layers'?'tau=-ln(max(1-remappedCoverage,0.005)) per layer':'tau=raw kg/m² times sphere-equivalent mass extinction coefficient; global bounds remap transmittance in log space, then shared optical multiplier',encoding:source==='layers'?'RGBA16F RGB three-layer optical depth':'RGBA16F R=raw column mass times stated extinction coefficient; GB=0',geometry:source==='layers'?'Existing low/middle/high normalized profiles':window.EarthCloudSources.profile,availableSources:[...window.EarthCloudSources.sources]};
 }
 function forecastRemapTables(){
  // Each layer is remapped first, then the total bounds, then converted to optical extinction.
@@ -1499,14 +1501,16 @@ function createForecastTexture(pixels,width,height,source=state.forecastSource,w
  }
 }
 function uploadForecastCloud(pixels,metadata,water){
- if(!(pixels instanceof Uint8Array)||pixels.length!==3600*1801*4)throw new TypeError('IFS输入须为3600×1801北到南排列的Uint8Array RGBA像素');
- if(!metadata||!metadata.grid||Object.entries(forecastGrid).some(([key,value])=>metadata.grid[key]!==value))throw new TypeError('IFS网格必须为固定0.1°、-180°起点、北到南3600×1801格点');
+ const grid=metadata?.mode==='lightweight-local-sample'?window.IFS_LITE.grid:fullGrid;
+ const {width,height}=grid;
+ if(!(pixels instanceof Uint8Array)||pixels.length!==width*height*4)throw new TypeError('Invalid IFS pixel count');
+ if(!metadata?.grid||metadata.width!==width||metadata.height!==height||Object.entries(grid).some(([key,value])=>metadata.grid[key]!==value))throw new TypeError('Invalid IFS grid');
  if(state.cloudMode!=='ifs'||hostPaused||document.hidden||!diagnostics.ready||!gl||contextLost)return false;
- const nextMetadata={...metadata,grid:{...forecastGrid}};
+ const nextMetadata={...metadata,grid:{...grid}};
  try{
-  if(!(water instanceof Float32Array)||water.length!==3600*1801*2)throw new TypeError('IFS source frame requires two Float32 condensate fields');
-   const next=createForecastTexture(pixels,3600,1801,state.forecastSource,water),previous=forecastTexture;forecastRawPixels=pixels;forecastRawWater=water;forecastTexture=next;forecastActive=true;forecastSourceDirty=false;forecastTextureSource=state.forecastSource;forecastRevision++;if(previous)gl.deleteTexture(previous);
-  diagnostics.forecastMetadata=nextMetadata;updateForecastSourceDiagnostics();diagnostics.textureSizes.forecastCloud=[3600,1801];diagnostics.weather='model-forecast';diagnostics.forecastError=null;
+  if(!(water instanceof Float32Array)||water.length!==width*height*2)throw new TypeError('IFS source frame requires two Float32 condensate fields');
+   const next=createForecastTexture(pixels,width,height,state.forecastSource,water),previous=forecastTexture;forecastGrid=grid;forecastRawPixels=pixels;forecastRawWater=water;forecastTexture=next;forecastActive=true;forecastSourceDirty=false;forecastTextureSource=state.forecastSource;forecastRevision++;if(previous)gl.deleteTexture(previous);
+  diagnostics.forecastMetadata=nextMetadata;updateForecastSourceDiagnostics();diagnostics.textureSizes.forecastCloud=[width,height];diagnostics.weather='model-forecast';diagnostics.forecastError=null;
   window.earthForecast?.updateDisplay();requestDraw();return true;
  }catch(error){diagnostics.forecastError=String(error.message||error);throw error;}
 }
@@ -1554,7 +1558,7 @@ sync();
    for(const k of ['textureQualitySeason','textureQualityNight'])if(['2048','4096','8192'].includes(saved?.[k]))state[k]=saved[k];
   }catch{}
   const decoded=Object.fromEntries(['day','night'].map(key=>[key,startTextureDecode(key)]));
-  pipelineProgress('正在载入地表纹理','Loading surface textures');
+  pipelineProgress('正在下载资源 · 地表和夜光','Downloading resources · Surface and night maps');
   await new Promise(resolve=>setTimeout(resolve,0));
   surfaceProgram=await createMainProgram(window.EARTH_SHADERS.vertex,window.EARTH_SURFACE_FRAGMENT,'surface');
   vao=gl.createVertexArray();gl.bindVertexArray(vao);
@@ -1587,7 +1591,7 @@ sync();
   for(const [key,index] of [['day',0],['night',1]]){const size=diagnostics.textureSizes[key],stage=startupStage('texturePolar',{key});polarTextures[key]=buildPolarTexture(textures[index],...size,key);bindPolarTexture(key,polarTextures[key]);finishStartupStage(stage);}
   loadingProgress('上传历史云纹理','Uploading historical cloud textures');await loadTexture('clouds',2,decoded.clouds);
   loadingProgress('准备反射纹理','Preparing reflection texture');const hasSpec=await loadTexture('specular',3,decoded.specular);
-  loadingProgress('上传4K地形高度','Uploading 4K terrain elevation');await loadTexture('height',5,decoded.height);
+  loadingProgress('上传地形高度','Uploading terrain elevation');await loadTexture('height',5,decoded.height);
    await loadTexture('moon',6,decoded.moon,false);moonMapTexture=textures.at(-1);
    await loadTexture('milkyway',13,decoded.milkyway,false);milkyWayTexture=textures.at(-1);finishStartupStage(uploadSerial);
   mainHasSpecular=hasSpec;initializeMainSamplers(program,uniforms);gl.useProgram(program);

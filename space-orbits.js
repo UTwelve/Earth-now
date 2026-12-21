@@ -2,7 +2,7 @@
 // Geocentric coordinates match the renderer's 6371 km sphere, not WGS-84 terrain heights.
 (function(root){
   'use strict';
-  const sat=root.satellite, samples=root.SpaceSamples, R=6371, DAY=86400000;
+  const sat=root.satellite, R=6371, DAY=86400000;
   const options={spaceSatellites:false,spaceWeather:true,spaceNavigation:true,spaceScience:true,spaceStarlink:false,spaceTracks:true};
   const groups=[['weather','spaceWeather','气象','Weather',24],['science','spaceScience','科学','Science',24],['gnss','spaceNavigation','导航','Navigation',32],['starlink','spaceStarlink','星链','Starlink',48]]
     .map(([id,key,zh,en,limit])=>({id,key,zh,en,limit,objects:[],next:0,origin:'missing',controller:null,error:null}));
@@ -51,6 +51,7 @@
     finally{clearTimeout(timeout);if(g.controller===controller){g.controller=null;schedule();}}
   }
   function schedule(){
+    const samples=root.SpaceSamples;
     clearTimeout(timer);let next=Infinity;const now=Date.now();
     for(const g of groups){
       if(paused||!enabled(g)){

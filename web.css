@@ -48,3 +48,10 @@ footer a.version:hover,footer a.version:focus-visible{background:var(--accent);c
 #webGroups .cityAdd input{width:100%;flex:1}
 @media(max-width:700px){body #locationStatus{position:absolute;bottom:40px;right:0}body .top-right{gap:4px}body #locateMe{padding-inline:6px}}
 @media(max-height:550px){#webSettings{inset:0 0 0 auto;height:100dvh}.webHead small,#webShortcuts{display:none}.webFoot,.webHead{padding-block:6px}.webTools{padding-bottom:6px}}
+
+/* Status is separate from the scene and the transient event feed. */
+#loading{pointer-events:none}
+#downloads{position:fixed;z-index:14;pointer-events:none;max-width:90vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;bottom:44px;left:50%;transform:translateX(-50%);font:12px/1.5 var(--mono);letter-spacing:.03em;padding:6px 11px;background:#06101dee;border:1px solid #ffffff30;border-left:2px solid var(--accent);color:#e8eff5}
+#downloads[hidden]{display:none}
+#downloads::before{content:'↓';color:var(--accent);padding-right:8px}
+@media(max-width:700px){#downloads{bottom:132px;font-size:11px;max-width:88vw}body .top-right{flex-wrap:wrap;max-width:100%}}

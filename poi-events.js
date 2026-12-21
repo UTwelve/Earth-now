@@ -4,9 +4,7 @@
 
   const USGS = 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson';
   const EONET = 'https://eonet.gsfc.nasa.gov/api/v3/events?status=open&category=severeStorms,volcanoes&limit=300';
-  const FIRMS = 'https://firms2.modaps.eosdis.nasa.gov/data/active_fire/noaa-20-viirs-c2/csv/J1_VIIRS_C2_Global_24h.csv';
   const DAY_MS = 86400000;
-  const FIRE_LIMIT = 1500;
   const eonetInFlight = new Map();
 
   async function request(url, signal, type = 'json') {
@@ -116,57 +114,21 @@
     return [...results.values()].sort(sortByTime);
   }
 
-  // FIRMS publishes numeric columns and short codes. Handle optional quoted fields and escaped quotes.
-  function csvRow(row) {
-    let fields = row.split(',');
-    if (!row.includes('"')) return fields;
-    fields = [];
-    const field = /(?:^|,)(?:"((?:[^"]|"")*)"|([^",]*))(?=,|$)/gy;
-    let match;
-    while ((match = field.exec(row))) {
-      fields.push(match[1] === undefined ? match[2] : match[1].replace(/""/g, '"'));
-      if (field.lastIndex === row.length) return fields;
-    }
-    return [];
+  function fires(signal) {
+    return new Promise((resolve,reject)=>{
+      signal.throwIfAborted();
+      const worker=new Worker('fire-worker.js');
+      function finish(error,points){
+        worker.terminate();signal.removeEventListener('abort',abort);
+        if(error)reject(error);else resolve(points);
+      }
+      const abort=()=>finish(signal.reason||Error('Cancelled'));
+      signal.addEventListener('abort',abort,{once:true});
+      worker.onmessage=({data})=>finish(data.error?Error(data.error):null,data.points);
+      worker.onerror=e=>finish(Error(e.message||'Fire data unavailable'));
+      worker.postMessage('start');
+    });
   }
-
-  function fireTime(date, utc) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{1,4}$/.test(utc)) return NaN;
-    const hhmm = utc.padStart(4, '0');
-    const hours = Number(hhmm.slice(0, 2));
-    const minutes = Number(hhmm.slice(2));
-    const midnight = Date.parse(`${date}T00:00:00Z`);
-    if (hours > 23 || minutes > 59 || !Number.isFinite(midnight) || new Date(midnight).toISOString().slice(0, 10) !== date) return NaN;
-    return midnight + (hours * 60 + minutes) * 60000;
-  }
-
-  async function fires(signal) {
-    const csv = await request(FIRMS, signal, 'text');
-    const lines = csv.replace(/^\uFEFF/, '').split(/\r?\n/);
-    const header = csvRow(lines[0]).map(field => field.trim().toLowerCase());
-    const columns = ['longitude', 'latitude', 'acq_date', 'acq_time', 'frp', 'confidence'].map(name => header.indexOf(name));
-    if (columns.includes(-1)) throw Error('NASA FIRMS returned an invalid CSV header');
-    const now = Date.now();
-    const detections = new Map();
-    for (let i = 1; i < lines.length; i++) {
-      const row = csvRow(lines[i]);
-      if (row.length !== header.length) continue;
-      const [lonText, latText, date, utc, power, confidence] = columns.map(index => row[index].trim());
-      const quality = confidence.toLowerCase();
-      if (!lonText || !latText || !power || quality === 'l' || quality === 'low' || (/^\d+$/.test(quality) && Number(quality) < 30)) continue;
-      const location = point([Number(lonText), Number(latText)]);
-      const time = fireTime(date, utc);
-      const frp = Number(power);
-      if (!location || !Number.isFinite(time) || time < now - DAY_MS || time > now + 300000 || !Number.isFinite(frp) || frp < 0) continue;
-      const { lon, lat } = location;
-      const id = `firms:j1:${time}:${lon}:${lat}`;
-      if (detections.has(id) && detections.get(id).frp >= frp) continue;
-      detections.set(id, { id, ...location, title: '卫星火点', titleEn: 'Satellite fire detection', subtitle: `火辐射功率 ${frp.toFixed(1)} MW · NASA FIRMS NOAA-20`, subtitleEn: `Fire radiative power ${frp.toFixed(1)} MW · NASA FIRMS NOAA-20`, time, frp });
-    }
-    return [...detections.values()].sort((a, b) => b.frp - a.frp || sortByTime(a, b)).slice(0, FIRE_LIMIT)
-      .map(({ frp, ...item }) => item);
-  }
-
   const feeds = Object.freeze({ earthquakes, volcanoes, storms, fires });
   if (typeof window !== 'undefined') window.EarthPoiEvents = feeds;
   if (typeof module !== 'undefined' && module.exports) module.exports = feeds;

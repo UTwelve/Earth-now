@@ -26,10 +26,56 @@
     if(v.key==='hudTimeZone'&&x){try{new Intl.DateTimeFormat('en',{timeZone:x});}catch{return false;}}
     return true;
   }
+  // Earlier web builds saved every key, even untouched defaults. Keep explicit differences.
+  if(!saved.webDefaults2)for(const v of items){
+    if(Object.hasOwn(v,'previousDefault')&&saved[v.key]===v.previousDefault)delete saved[v.key];
+  }
+  store.webDefaults2=true;
   for(const v of items)store[v.key]=valid(v,saved[v.key])?saved[v.key]:v.value;
   store.language=saved.language==='en'||saved.language!=='zh'&&!navigator.language.startsWith('zh')?'en':'zh';
+  // Load data scripts only when a feature actually needs its bundled sample.
+  const loading=new Map();
+  window.loadEarthScript=path=>{
+    if(!loading.has(path))loading.set(path,new Promise((resolve,reject)=>{
+      const resource=path.includes('ifs-')?'hd':path.split('-')[0];
+      const finish=window.earthDownload(resource);
+      const script=document.createElement('script');script.src=path;script.async=true;
+      script.onload=()=>{finish();resolve()};script.onerror=()=>{finish();loading.delete(path);script.remove();reject(Error('Unavailable: '+path));};
+      document.head.append(script);
+    }));
+    return loading.get(path);
+  };
+  const optional={windMode:'wind-data.js',aerosolEnabled:'aerosol-data.js',spaceSatellites:'space-sample.js',infraRoutes:'infra-data.js',infraCables:'infra-data.js',infraPlants:'infra-data.js'};
+  const loaded=new Set();
+  window.addEventListener('earth-sample-failed',()=>{
+    reflect('fullCloudSample',false);window.EarthEventFeed?.push('高清样本载入失败，保留当前云图','HD sample unavailable. Current clouds retained.');
+  });
+  let locatedZone='';
+  const deviceZone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
+  function setLocalZone(zone){
+    locatedZone=zone;
+    if(!store.hudTimeZone)apply({hudTimeZone:''});
+    const input=$('web-hudTimeZone');if(input)input.placeholder=zone||deviceZone();
+  }
   function apply(patch){
     const values={...patch};
+    if('hudTimeZone' in values&&!values.hudTimeZone)values.hudTimeZone=locatedZone;
+    if('useDeviceLocation' in values&&!values.useDeviceLocation&&locatedZone)setLocalZone('');
+    if('fullCloudSample' in values){window.earthForecast.setFullSample(values.fullCloudSample);delete values.fullCloudSample;}
+    for(const [k,path] of Object.entries(optional)){
+      const poi=k==='spaceSatellites'||k.startsWith('infra');
+      if(poi&&'poiEnabled' in patch)values[k]=store[k]&&store.poiEnabled;
+      if(!(k in values)||!values[k]||values[k]==='off'||loaded.has(path))continue;
+      if(poi&&!store.poiEnabled){values[k]=false;continue;}
+      delete values[k];
+      loadEarthScript(path).then(()=>{
+        loaded.add(path);
+        if(!poi||store.poiEnabled)apply({[k]:store[k]});
+      }).catch(()=>{
+        const off=k==='windMode'?'off':false;reflect(k,off);apply({[k]:off});
+        window.EarthEventFeed?.push('图层资源下载失败，请重试','Layer unavailable. Please retry.');
+      });
+    }
     if('fpsLimit' in values){host.applyGeneralProperties({fps:values.fpsLimit});delete values.fpsLimit;}
     if('hudScale' in values&&compact.matches)values.hudScale*=.68;
     if('fixedUtc' in values)values.timeRate=store.timeRate;
@@ -42,7 +88,7 @@
   function change(k,value){
     if(same(store[k],value))return;
     if(k==='cameraLongitude'||k==='cameraLatitude'){
-      if(store.useDeviceLocation){store.useDeviceLocation=false;controls.get('useDeviceLocation')?.sync();}
+      if(store.useDeviceLocation){store.useDeviceLocation=false;setLocalZone('');controls.get('useDeviceLocation')?.sync();}
       cancelLocation();
       Object.assign(store,{[k]:value});apply({cameraLongitude:store.cameraLongitude,cameraLatitude:store.cameraLatitude});
       save();controls.get(k).sync();update();return;
@@ -129,7 +175,7 @@
     const reset=make(row,'button','↺','webUndo');reset.title=tr('重置：','Reset: ')+title;reset.setAttribute('aria-label',reset.title);
     reset.onclick=()=>{input.setCustomValidity('');change(k,v.value);sync();};
     const hint=v.auto?tr('0 跟随画质','0 uses quality preset'):v.hint&&tr(...v.hint);
-    if(k==='hudTimeZone')input.placeholder=Intl.DateTimeFormat().resolvedOptions().timeZone||'Local';
+    if(k==='hudTimeZone')input.placeholder=locatedZone||deviceZone();
     if(k==='useDeviceLocation'){
       const locateButton=make(row,'button',tr('定位到我的位置','Locate me'),'locateInSettings');
       locateButton.onclick=()=>{panel.close();locate(true)};
@@ -221,17 +267,25 @@
   function locate(manual){
     const id=++locationRequest,button=$('locateMe');
     if(!isSecureContext||!navigator.geolocation){locationNote(tr('定位需要 HTTPS 或 localhost，可手动设置经纬度。','Location requires HTTPS or localhost. Set coordinates manually.'));return;}
-    if(EarthPoiTour.mode!=='idle'){locationNote(tr('请先退出巡航或聚焦。','Leave the tour or focus first.'));return;}
+    if(manual&&EarthPoiTour.mode!=='idle')EarthPoiTour.cancel();
     button.disabled=true;locationNote(tr('正在获取设备位置…','Locating…'));
     const fail=e=>{
-      if(id!==locationRequest)return;button.disabled=false;
+      if(id!==locationRequest)return;button.disabled=false;setLocalZone('');
       locationNote(e?.code===1?tr('定位未授权，仍可手动设置位置。','Location denied. Manual coordinates are available.'):tr('暂时无法定位，保留当前视角。','Location unavailable. View unchanged.'));
     };
     try{navigator.geolocation.getCurrentPosition(({coords})=>{
       if(id!==locationRequest)return;
       const {latitude,longitude}=coords;
-      if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||Math.abs(latitude)>90||Math.abs(longitude)>180||EarthPoiTour.mode!=='idle'){fail();return;}
+      if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||Math.abs(latitude)>90||Math.abs(longitude)>180){fail();return;}
       button.disabled=false;
+      // Resolve in the browser; never send the user's coordinates to a time-zone service.
+      try{
+        const zone=tzlookup(latitude,longitude);
+        setLocalZone(new Intl.DateTimeFormat('en',{timeZone:zone}).resolvedOptions().timeZone);
+      }catch{setLocalZone('');}
+      if(EarthPoiTour.mode!=='idle'){
+        locationNote(tr('已更新当地时区，保持当前镜头','Local time zone updated. View unchanged.'));return;
+      }
       const lat=Math.max(-74,Math.min(74,latitude));
       apply({cameraLatitude:lat,cameraLongitude:longitude});
       // Repeated Locate must recenter even if the browser reports the same coordinates.
@@ -247,6 +301,7 @@
   if(store.useDeviceLocation&&navigator.permissions?.query){
     const initial=locationRequest;
     navigator.permissions.query({name:'geolocation'}).then(p=>{
+      p.onchange=()=>{if(p.state!=='granted'){cancelLocation();setLocalZone('');}};
       if(p.state==='granted'&&locationRequest===initial&&store.useDeviceLocation)earthReady.then(()=>{if(locationRequest===initial&&store.useDeviceLocation)locate(false)}).catch(()=>{});
       else if(p.state==='prompt'&&locationRequest===initial)earthReady.then(()=>{if(locationRequest===initial)locationNote(tr('点击定位图标，可将视角移到你的位置。','Use the location icon to center on your position.'))}).catch(()=>{});
     }).catch(()=>{});

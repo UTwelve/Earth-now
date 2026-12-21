@@ -39,10 +39,14 @@
   }
 
   async function discover(now,current,signal) {
+    let failed;
     for(const candidate of candidates(now)){
       signal?.throwIfAborted();
       if(current&&(candidate.run<current.run||candidate.valid<current.valid||(candidate.run===current.run&&candidate.valid===current.valid)))continue;
-      const response=await fetch(candidate.url+'.index',{signal,cache:'no-store',credentials:'omit'});
+      // Unpublished indexes may return a 404 without CORS headers (reported as TypeError).
+      let response;
+      try{response=await fetch(candidate.url+'.index',{signal,cache:'no-store',credentials:'omit'});}
+      catch(e){signal?.throwIfAborted();failed=e;continue;}
       if(response.status===404)continue;
       if(!response.ok)throw localError(Error,`IFS 索引 HTTP ${response.status}`,`IFS index HTTP ${response.status}`);
       const text=await response.text();
@@ -50,6 +54,7 @@
       // All five ranges must exist in one index before any field download starts.
       return {...candidate,ranges:cloudRanges(text,candidate),published:response.headers.get('Last-Modified')};
     }
+    if(failed)throw failed;
     return null;
   }
 

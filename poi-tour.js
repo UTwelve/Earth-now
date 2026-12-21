@@ -278,6 +278,7 @@
     lab()?.set({rotate:false}); startLoop(); sync();
   }
   function cancel() {
+    clearInterval(autoTimer);
     if (mode === 'idle') return;
     // A window eye and its temporary geometry must leave together; keep the existing loop alive to fade.
     if (rig?.stationWindowBlend > 0 || mode === 'fly' && lastWindowGoal) { stop(true); return; }
@@ -307,7 +308,8 @@
     clearInterval(autoTimer);
     autoTimer = setInterval(() => {
       if (!enabled || !wantTour || mode === 'tour') { clearInterval(autoTimer); return; }
-      if (lab()?.state && targets().length) { clearInterval(autoTimer); start(); }
+      if (mode!=='idle'){clearInterval(autoTimer);return;}
+      if (root.earthDiagnostics?.ready && lab()?.state && targets().length) { clearInterval(autoTimer); start(); }
     }, 1000);
   }
   function apply(p) {
@@ -321,6 +323,7 @@
     if (typeof p.poiTourDwell?.value === 'number') dwellScale = Math.max(.2, Math.min(5, p.poiTourDwell.value));
     if (typeof p.poiEnabled?.value === 'boolean') enabled = p.poiEnabled.value;
     if (typeof p.poiTour?.value === 'boolean') wantTour = p.poiTour.value;
+    if(!wantTour)clearInterval(autoTimer);
     if (!enabled) cancel();
     else if (wantTour && ('poiTour' in p || 'poiEnabled' in p)) autoStart();
     sync();

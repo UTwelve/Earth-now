@@ -71,16 +71,16 @@
   function schedule() {
     clearTimeout(timer);
     if (paused || mode==='off') {
-      if (job) { clearTimeout(job.timeout); job.worker.terminate(); job=null; }
+      if (job) { job.done();clearTimeout(job.timeout); job.worker.terminate(); job=null; }
       return;
     }
     if (job) return;
     const now=Date.now();
     if (now<next) { timer=setTimeout(schedule,Math.min(next-now,3*hour)); return; }
-    const request=job={};
+    const request=job={done:window.earthDownload('wind')};
     function finish(result,reason) {
       if (job!==request) return;
-      clearTimeout(job.timeout); job.worker?.terminate(); job=null;
+      job.done();clearTimeout(job.timeout); job.worker?.terminate(); job=null;
       error=reason || '';
       if (result && (!current || result.time>=current.time)) { current={...grid,...result}; particles.length=0; }
       next=Date.now()+(error?hour:3*hour);

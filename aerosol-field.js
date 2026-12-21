@@ -5,6 +5,7 @@
   let enabled=false,paused=false,timer,job,nextTry=0,lastError=null,partial=null,nextBatch=0;
   let frames=root.EarthAerosolData || [],origin='bundled',selected=null,working=null;
   function choose(now){
+    if(!frames.length&&root.EarthAerosolData)frames=root.EarthAerosolData;
     const row=frames.findLast(f=>f[0]<=now) || frames[0];
     if(row===selected)return;
     selected=row;
